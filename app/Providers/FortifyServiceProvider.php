@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-<<<<<<< HEAD
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -13,18 +12,10 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
-=======
-use App\Actions\Fortify\ResetUserPassword;
-use Illuminate\Http\Request;
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Validation\Rules\Password;
-use Inertia\Inertia;
->>>>>>> 6fe7a0c9585da481454411f10402e958a7a5dfb2
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
 {
-<<<<<<< HEAD
     /**
      * Register any application services.
      */
@@ -105,29 +96,5 @@ class FortifyServiceProvider extends ServiceProvider
                 ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
             );
         });
-=======
-    public function register(): void
-    {
-        Fortify::ignoreRoutes();
-    }
-
-    public function boot(): void
-    {
-        Fortify::requestPasswordResetLinkView(
-            fn (Request $request) => Inertia::render('auth/forgot-password', [
-                'status' => $request->session()->get('status'),
-            ])
-        );
-
-        Fortify::resetPasswordView(
-            fn (Request $request) => Inertia::render('auth/reset-password', [
-                'email' => $request->input('email', ''),
-                'token' => $request->route('token'),
-                'passwordRules' => Password::defaults()->toPasswordRulesString(),
-            ])
-        );
-
-        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
->>>>>>> 6fe7a0c9585da481454411f10402e958a7a5dfb2
     }
 }
