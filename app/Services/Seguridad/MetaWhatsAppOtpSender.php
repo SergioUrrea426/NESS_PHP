@@ -11,12 +11,12 @@ class MetaWhatsAppOtpSender implements WhatsAppOtpSenderInterface
 {
     public function enviarCodigoOtp(Usuario $usuario, string $codigo, int $minutosVigencia): bool
     {
-        $driver = config('ness_seguridad.whatsapp.driver', 'log');
+        $driver = strtolower(trim((string) config('ness_seguridad.whatsapp.driver', 'meta')));
         $telefonoNormalizado = preg_replace('/\D+/', '', (string) $usuario->telefono);
 
-        if ($driver !== 'meta') {
+        if ($driver === 'log') {
             if (!app()->environment('local')) {
-                Log::warning('[NESS 2FA WhatsApp] Controlador log rechazado fuera de local.');
+                Log::warning('[NESS 2FA WhatsApp] El controlador log solo está permitido en local.');
                 return false;
             }
 
@@ -26,7 +26,13 @@ class MetaWhatsAppOtpSender implements WhatsAppOtpSenderInterface
                 'otp' => $codigo,
                 'vigencia_min' => $minutosVigencia,
             ]);
+
             return true;
+        }
+
+        if ($driver !== 'meta') {
+            Log::error('[NESS 2FA WhatsApp] Controlador no válido; usa meta o log (solo local).');
+            return false;
         }
 
         if (empty($telefonoNormalizado)) {

@@ -2,7 +2,6 @@
 
 namespace App\Concerns;
 
-use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
@@ -17,7 +16,7 @@ trait ProfileValidationRules
     protected function profileRules(?int $userId = null): array
     {
         return [
-            'name' => $this->nameRules(),
+            'nombres' => $this->nameRules(),
             'email' => $this->emailRules($userId),
         ];
     }
@@ -29,7 +28,7 @@ trait ProfileValidationRules
      */
     protected function nameRules(): array
     {
-        return ['required', 'string', 'max:255'];
+        return ['required', 'string', 'max:150'];
     }
 
     /**
@@ -43,10 +42,10 @@ trait ProfileValidationRules
             'required',
             'string',
             'email',
-            'max:255',
+            'max:150',
             $userId === null
-                ? Rule::unique(User::class)
-                : Rule::unique(User::class)->ignore($userId),
+                ? Rule::unique('seguridad.usuarios', 'email')
+                : Rule::unique('seguridad.usuarios', 'email')->ignore($userId, 'id_usuario'),
         ];
     }
 }

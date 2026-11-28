@@ -17,13 +17,12 @@ use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->ensureEphemeralAppKey();
-
         $this->app->bind(WhatsAppOtpSenderInterface::class, MetaWhatsAppOtpSender::class);
 
         $this->app->singleton(CreatesNewUsers::class, function () {
@@ -34,12 +33,16 @@ class AppServiceProvider extends ServiceProvider
                         'nombres' => ['required', 'string', 'max:150'],
                         'username' => ['required', 'string', 'max:60', 'alpha_dash', 'unique:pgsql.seguridad.usuarios,username'],
                         'email' => ['required', 'string', 'email', 'max:150', 'unique:pgsql.seguridad.usuarios,email'],
-                        'telefono' => ['nullable', 'string', 'max:30'],
+                        'telefono' => ['required', 'string', 'max:30'],
                         'password' => ['required', 'confirmed', Password::min(8)],
                     ])->validate();
 
                     $rolInicial = Rol::where('codigo', 'ASC')->where('estado', true)->first()
                         ?? Rol::where('codigo', '<>', 'ADSIS')->where('estado', true)->orderBy('nivel_jerarquia')->first();
+
+                    if ($rolInicial === null) {
+                        throw new RuntimeException('No active role is available for user registration.');
+                    }
 
                     $hashArgon2id = Hash::driver('argon2id')->make($input['password'], [
                         'memory' => 65536,
@@ -55,7 +58,7 @@ class AppServiceProvider extends ServiceProvider
                         'password_hash' => $hashArgon2id,
                         'telefono' => !empty($input['telefono']) ? trim($input['telefono']) : null,
                         'estado' => 'ACTIVO',
-                        'activo_2fa' => false,
+                        'activo_2fa' => true,
                         'requiere_cambio_password' => false,
                     ]);
                 }
@@ -77,10 +80,6 @@ class AppServiceProvider extends ServiceProvider
             return strtoupper((string) optional($usuario->rol)->codigo) === 'ADSIS';
         });
 
-        Gate::define('gestionar-usuarios', function ($usuario) {
-            return strtoupper((string) optional($usuario->rol)->codigo) === 'ADSIS';
-        });
-
         RateLimiter::for('login', function (Request $request) {
             $identificador = strtolower(trim((string) $request->input('username', '')));
             return Limit::perMinute(5)->by($identificador . '|' . $request->ip());
@@ -93,12 +92,4 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
-    private function ensureEphemeralAppKey(): void
-    {
-        $appKey = (string) config('app.key');
-
-        if ($appKey === '') {
-            config(['app.key' => 'base64:' . base64_encode(random_bytes(32))]);
-        }
-    }
 }

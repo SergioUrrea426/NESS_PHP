@@ -6,9 +6,8 @@ proyecto, donde se encuentran `composer.json` y `package.json`.
 ## Requisitos
 
 - Git.
-- PHP 8.3 o superior y Composer 2.
+- PHP 8.4.1 o superior y Composer 2.
 - Node.js 22.18 o superior (o 24.11 o superior) y npm.
-- Para SQLite: la extension `pdo_sqlite` de PHP.
 - Para PostgreSQL: Docker Desktop y la extension `pdo_pgsql` de PHP.
 
 ## Obtener el codigo
@@ -43,40 +42,11 @@ Copy-Item .env.example .env
 No compartas ni subas `.env`; contiene configuracion local y puede incluir
 secretos. `.env.example` es la plantilla que si debe versionarse.
 
-## Opcion A: SQLite
+## PostgreSQL con Docker
 
-SQLite es la opcion mas sencilla para iniciar. Verifica que `pdo_sqlite` este
-habilitada en PHP y crea el archivo de base de datos si aun no existe.
-
-macOS:
-
-```bash
-touch database/database.sqlite
-```
-
-Windows (PowerShell):
-
-```powershell
-if (-not (Test-Path database\database.sqlite)) {
-    New-Item -ItemType File database\database.sqlite | Out-Null
-}
-```
-
-En `.env`, deja `DB_CONNECTION=sqlite`. Luego genera la clave, ejecuta las
-migraciones e instala las dependencias del frontend:
-
-```bash
-php artisan key:generate
-php artisan migrate
-npm ci
-npm run build
-```
-
-## Opcion B: PostgreSQL con Docker
-
-Esta opcion usa PostgreSQL 15. El servicio de Docker Compose ejecuta los
-scripts SQL del proyecto (esquema y datos iniciales) al crear la base de datos
-por primera vez. Asegurate de tener `pdo_pgsql` habilitada en PHP.
+El proyecto usa PostgreSQL 15. Asegurate de tener `pdo_pgsql` habilitada en PHP.
+Configura un valor local en `DB_PASSWORD` en `.env`; no uses credenciales de
+desarrollo en produccion.
 
 Inicia la base de datos:
 
@@ -92,11 +62,13 @@ DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_DATABASE=ness_soft_php
 DB_USERNAME=ness_soft_php
-DB_PASSWORD=1234
+DB_PASSWORD=change-me-local
 ```
 
-Las credenciales incluidas en Compose son solo para desarrollo local; no las
-uses en produccion. Despues ejecuta:
+Compose ejecuta el esquema y las funciones de seguridad al crear la base de
+datos por primera vez. Si el directorio de datos ya existia, aplica los
+scripts SQL manualmente con `psql`; Compose no vuelve a ejecutarlos. Despues
+ejecuta:
 
 ```bash
 php artisan key:generate
@@ -105,9 +77,16 @@ npm ci
 npm run build
 ```
 
-Los scripts SQL de inicializacion solo se ejecutan cuando PostgreSQL crea un
-directorio de datos nuevo. Los datos locales se guardan en `data/` y no se
-suben al repositorio.
+Para crear el administrador inicial, configura `NESS_ADMIN_PASSWORD` (minimo
+16 caracteres, mayusculas, minusculas, numeros y simbolos) y
+`NESS_ADMIN_PHONE` en `.env`, y ejecuta `php artisan db:seed`. El seeder no
+sobrescribe la cuenta si ya existe. `NESS_WHATSAPP_DRIVER=log` solo debe usarse
+en local; los codigos OTP se registran en `storage/logs/laravel.log`.
+El 2FA de la aplicacion se entrega por WhatsApp; TOTP, passkeys y verificacion
+de correo Fortify estan desactivados porque no corresponden al modelo activo.
+La recuperacion de contrasena sigue habilitada y actualiza `password_hash`.
+
+Los datos locales se guardan en `data/` y no se suben al repositorio.
 
 ## Iniciar la aplicacion
 

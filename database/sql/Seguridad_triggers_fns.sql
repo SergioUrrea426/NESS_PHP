@@ -36,6 +36,9 @@ DECLARE
     v_id_evento BIGINT;
     v_fecha     TIMESTAMP := (now() AT TIME ZONE 'America/Bogota');
 BEGIN
+    -- One transaction at a time reads and advances the audit hash chain.
+    PERFORM pg_advisory_xact_lock(7102026031);
+
     SELECT hash_integridad
       INTO v_prev_hash
       FROM seguridad.bitacora_eventos
@@ -80,6 +83,22 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION seguridad.fn_bitacora_lock_insert()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM pg_advisory_xact_lock(7102026031);
+    RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_bitacora_lock_insert ON seguridad.bitacora_eventos;
+CREATE TRIGGER trg_bitacora_lock_insert
+BEFORE INSERT ON seguridad.bitacora_eventos
+FOR EACH STATEMENT
+EXECUTE FUNCTION seguridad.fn_bitacora_lock_insert();
+
 -- =============================================================================
 -- TRIGGER BEFORE INSERT PARA GARANTIZAR QUE CUALQUIER INSERCIÓN DIRECTA EN
 -- seguridad.bitacora_eventos TAMBIÉN CALCULE SU hash_integridad
@@ -92,6 +111,8 @@ DECLARE
     v_prev_hash VARCHAR(128);
     v_payload   TEXT;
 BEGIN
+    PERFORM pg_advisory_xact_lock(7102026031);
+
     IF NEW.fecha_evento IS NULL THEN
         NEW.fecha_evento := (now() AT TIME ZONE 'America/Bogota');
     END IF;
