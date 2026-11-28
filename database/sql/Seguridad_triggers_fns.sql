@@ -1,3 +1,4 @@
+-- Active: 1794869989650@@127.0.0.1@5432@ness_soft_php
 -- =============================================================================
 -- NESS SOFT: SEGURIDAD, AUDITORIA Y ENCAPSULAMIENTO EN POSTGRESQL
 -- Archivo: database/sql/Seguridad_triggers_fns.sql
