@@ -75,8 +75,13 @@ npm run build
 ## Opcion B: PostgreSQL con Docker
 
 Esta opcion usa PostgreSQL 15. El servicio de Docker Compose ejecuta los
-scripts SQL del proyecto (esquema y datos iniciales) al crear la base de datos
-por primera vez. Asegurate de tener `pdo_pgsql` habilitada en PHP.
+scripts SQL del proyecto al crear la base de datos por primera vez, en este
+orden: esquema, funciones, procedimientos, triggers y semillas. Asegurate de
+tener `pdo_pgsql` habilitada en PHP.
+
+Los archivos `.sql` de `database/seed` se ejecutan en orden alfabetico. Los
+seeders PHP de `database/seeders` son independientes y no los ejecuta el
+contenedor de PostgreSQL.
 
 Inicia la base de datos:
 
@@ -90,8 +95,8 @@ En `.env`, configura la conexion local que corresponde a `docker-compose.yml`:
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
-DB_DATABASE=ness_soft_php
-DB_USERNAME=ness_soft_php
+DB_DATABASE=ness_soft_php_v2
+DB_USERNAME=ness_soft_php_v2
 DB_PASSWORD=1234
 ```
 
@@ -106,8 +111,9 @@ npm run build
 ```
 
 Los scripts SQL de inicializacion solo se ejecutan cuando PostgreSQL crea un
-directorio de datos nuevo. Los datos locales se guardan en `data/` y no se
-suben al repositorio.
+directorio de datos nuevo. Si `data/` ya contiene una base existente, Compose
+la conserva y no vuelve a ejecutar esos scripts. Los datos locales se guardan
+en `data/` y no se suben al repositorio.
 
 ## Iniciar la aplicacion
 

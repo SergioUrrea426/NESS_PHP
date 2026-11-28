@@ -1,17 +1,19 @@
 # docker-compose.yml
-version: '3.8'
 services:
-  db:
-    image: postgres:15
-    container_name: ness_soft_db_v1
-    environment:
-      POSTGRES_USER: ness_soft_php
-      POSTGRES_PASSWORD: 1234
-      POSTGRES_DB: ness_soft_php
-    ports:
-      - "5432:5432"
-    volumes:
-      - ./data:/var/lib/postgresql/data
-      - ./database/scripts/db/init:/docker-entrypoint-initdb.d:ro
-
-
+    db:
+        image: postgres:15
+        container_name: ness_soft_db_v2
+        environment:
+            POSTGRES_USER: ness_soft_php_v2
+            POSTGRES_PASSWORD: 1234
+            POSTGRES_DB: ness_soft_php_v2
+        ports:
+            - "5432:5432"
+        volumes:
+            - ./data:/var/lib/postgresql/data
+            - ./database/scripts/db/init:/docker-entrypoint-initdb.d:ro
+            - ./database/schema:/ness-sql/schema:ro
+            - ./database/functions:/ness-sql/functions:ro
+            - ./database/procedures:/ness-sql/procedures:ro
+            - ./database/triggers:/ness-sql/triggers:ro
+            - ./database/seed:/ness-sql/seed:ro
