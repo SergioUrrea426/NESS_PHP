@@ -505,8 +505,8 @@
                         <input type="text" name="username" value="{{ old('username') }}" required class="form-control" style="width:100%; border-radius:10px;">
                     </div>
                     <div>
-                        <label style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Teléfono</label>
-                        <input type="text" name="telefono" value="{{ old('telefono') }}" class="form-control" style="width:100%; border-radius:10px;">
+                        <label style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Teléfono / WhatsApp (obligatorio)</label>
+                        <input type="text" name="telefono" value="{{ old('telefono') }}" required class="form-control" style="width:100%; border-radius:10px;">
                     </div>
                 </div>
 

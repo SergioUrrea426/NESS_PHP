@@ -8,6 +8,8 @@ return [
     'max_intentos_login' => (int) env('NESS_MAX_INTENTOS_LOGIN', 5),
     'minutos_bloqueo_login' => (int) env('NESS_MINUTOS_BLOQUEO_LOGIN', 15),
     'inactividad_minutos' => (int) env('NESS_INACTIVIDAD_MINUTOS', 30),
+    'initial_admin_password' => env('NESS_ADMIN_PASSWORD'),
+    'initial_admin_phone' => env('NESS_ADMIN_PHONE'),
 
     // Roles obligatorios con 2FA (ej. ['ADSIS', 'AC'])
     'roles_2fa_obligatorio' => array_filter(
@@ -20,10 +22,10 @@ return [
 
     // WhatsApp Cloud API (Meta)
     'whatsapp' => [
-        'driver' => env('NESS_WHATSAPP_DRIVER', 'log'), // 'log' en dev, 'meta' en prod
+        'driver' => env('NESS_WHATSAPP_DRIVER', 'meta'), // 'log' solo se permite en local.
         'token' => env('NESS_WHATSAPP_TOKEN'),
         'phone_number_id' => env('NESS_WHATSAPP_PHONE_ID'),
         'template_name' => env('NESS_WHATSAPP_TEMPLATE', 'ness_otp_2fa'),
-        'language_code' => env('NESS_WHATSAPP_LANG', 'es_CO'),
+        'language_code' => env('NESS_WHATSAPP_LANG', 'en_US'),
     ],
 ];

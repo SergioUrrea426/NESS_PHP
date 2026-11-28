@@ -6,9 +6,8 @@ proyecto, donde se encuentran `composer.json` y `package.json`.
 ## Requisitos
 
 - Git.
-- PHP 8.3 o superior y Composer 2.
+- PHP 8.4.1 o superior y Composer 2.
 - Node.js 22.18 o superior (o 24.11 o superior) y npm.
-- Para SQLite: la extension `pdo_sqlite` de PHP.
 - Para PostgreSQL: Docker Desktop y la extension `pdo_pgsql` de PHP.
 
 ## Obtener el codigo

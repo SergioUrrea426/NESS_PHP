@@ -13,15 +13,28 @@ class SetPostgresSessionContext
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        $ip = $request->ip() ?? '';
-        $userAgent = substr((string) $request->userAgent(), 0, 255);
-        $sesionUuid = (string) $request->session()->get('ness_sesion_uuid', '');
+        $context = [
+            'app.current_user_id' => $user ? (string) $user->id_usuario : '',
+            'app.client_ip' => $request->ip() ?? '',
+            'app.user_agent' => substr((string) $request->userAgent(), 0, 255),
+            'app.session_uuid' => (string) $request->session()->get('ness_sesion_uuid', ''),
+        ];
+        $connection = DB::connection();
 
-        DB::statement("SELECT set_config('app.current_user_id', ?, true)", [$user ? (string) $user->id_usuario : '']);
-        DB::statement("SELECT set_config('app.client_ip', ?, true)", [$ip]);
-        DB::statement("SELECT set_config('app.user_agent', ?, true)", [$userAgent]);
-        DB::statement("SELECT set_config('app.session_uuid', ?, true)", [$sesionUuid]);
+        if ($connection->getDriverName() !== 'pgsql') {
+            return $next($request);
+        }
 
-        return $next($request);
+        try {
+            foreach ($context as $setting => $value) {
+                $connection->statement("SELECT set_config('{$setting}', ?, false)", [$value]);
+            }
+
+            return $next($request);
+        } finally {
+            foreach (array_keys($context) as $setting) {
+                $connection->statement("SELECT set_config('{$setting}', '', false)");
+            }
+        }
     }
 }

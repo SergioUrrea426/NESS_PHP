@@ -13,6 +13,8 @@ use App\Models\Seguridad\Usuario;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Laravel\Fortify\Http\Controllers\NewPasswordController;
+use Laravel\Fortify\Http\Controllers\PasswordResetLinkController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -25,6 +27,13 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/registro', [RegistroController::class, 'show'])->name('register.show');
     Route::post('/registro', [RegistroController::class, 'store'])->name('register.store');
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 
     Route::get('/2fa/whatsapp', [TwoFactorController::class, 'show'])->name('2fa.whatsapp.show');
     Route::post('/2fa/whatsapp/verificar', [TwoFactorController::class, 'verify'])

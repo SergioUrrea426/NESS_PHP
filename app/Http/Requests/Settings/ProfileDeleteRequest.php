@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Settings;
 
 use App\Concerns\PasswordValidationRules;
+use App\Models\Seguridad\Usuario;
+use App\Rules\CurrentPasswordMatches;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -17,8 +19,14 @@ class ProfileDeleteRequest extends FormRequest
      */
     public function rules(): array
     {
+        $usuario = $this->user();
+
         return [
-            'password' => $this->currentPasswordRules(),
+            'password' => [
+                'required',
+                'string',
+                new CurrentPasswordMatches($usuario instanceof Usuario ? $usuario : null),
+            ],
         ];
     }
 }

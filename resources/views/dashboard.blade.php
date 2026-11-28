@@ -240,7 +240,7 @@
             @else
                 <div class="client-summary-card dashboard-info-card">
                     <span>Perfil y alcance</span>
-                    <strong>Rol {{ $usuarioActual?->rol?->codigo ?? 'Usuario' }}</strong>
+                    <strong>Rol {{ $usuarioActual?->rol?->nombre ?? 'Usuario' }}</strong>
                     <p class="dashboard-card-desc">Vista operativa ajustada a tus permisos y nivel jerárquico.</p>
                     <svg class="summary-icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg>
                 </div>

@@ -7,6 +7,7 @@ namespace App\Models\Seguridad;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\Hash;
 
 class Usuario extends Authenticatable
 {
@@ -46,6 +47,21 @@ class Usuario extends Authenticatable
     public function getAuthPassword()
     {
         return $this->password_hash;
+    }
+
+    public function verificarPassword(string $password): bool
+    {
+        $hash = (string) $this->password_hash;
+
+        if (str_starts_with($hash, '$argon2')) {
+            return Hash::driver('argon2id')->check($password, $hash);
+        }
+
+        if (preg_match('/^\$2[ayb]\$/', $hash) === 1) {
+            return Hash::driver('bcrypt')->check($password, $hash);
+        }
+
+        return false;
     }
 
     public function rol(): BelongsTo

@@ -65,4 +65,5 @@ select {
     .min-h-\[82vh\] {
         min-height: calc(100vh - 6rem);
     }
+    
 }

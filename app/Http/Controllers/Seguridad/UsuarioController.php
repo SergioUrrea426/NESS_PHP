@@ -98,7 +98,7 @@ class UsuarioController extends Controller
                 'unique:pgsql.seguridad.usuarios,username',
             ],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:pgsql.seguridad.usuarios,email'],
-            'telefono' => ['nullable', 'string', 'max:30'],
+            'telefono' => ['required', 'string', 'max:20'],
             'id_rol' => ['required', 'integer', 'exists:pgsql.seguridad.roles,id_rol'],
             'estado' => ['required', 'in:ACTIVO,INACTIVO'],
             'password' => ['required', Password::min(8)],
@@ -127,32 +127,28 @@ class UsuarioController extends Controller
                 'password_hash' => $hashArgon2id,
                 'telefono' => !empty($datos['telefono']) ? trim($datos['telefono']) : null,
                 'estado' => strtoupper($datos['estado']),
-                'activo_2fa' => false,
+                'activo_2fa' => true,
                 'requiere_cambio_password' => true,
             ]);
 
-            try {
-                DB::statement(
-                    'SELECT seguridad.fn_registrar_evento(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?)',
-                    [
-                        'SEGURIDAD',
-                        $authUser?->id_usuario,
-                        'SEGURIDAD',
-                        'usuarios',
-                        $creado->id_usuario,
-                        'USUARIO_CREADO',
-                        null,
-                        $creado->estado,
-                        $request->ip(),
-                        $request->userAgent(),
-                        null,
-                        'MEDIA',
-                        "Usuario {$creado->username} creado con rol {$rolAsignado->codigo} por {$authUser?->username}",
-                    ]
-                );
-            } catch (\Throwable $e) {
-                // Evita romper la transacción si el trigger de BD ya audita el evento
-            }
+            DB::statement(
+                'SELECT seguridad.fn_registrar_evento(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?)',
+                [
+                    'SEGURIDAD',
+                    $authUser?->id_usuario,
+                    'SEGURIDAD',
+                    'usuarios',
+                    $creado->id_usuario,
+                    'USUARIO_CREADO',
+                    null,
+                    $creado->estado,
+                    $request->ip(),
+                    $request->userAgent(),
+                    null,
+                    'MEDIA',
+                    "Usuario {$creado->username} creado con rol {$rolAsignado->codigo} por {$authUser?->username}",
+                ]
+            );
 
             return $creado;
         });
@@ -230,28 +226,24 @@ class UsuarioController extends Controller
 
             $usuario->update($payload);
 
-            try {
-                DB::statement(
-                    'SELECT seguridad.fn_registrar_evento(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?)',
-                    [
-                        'SEGURIDAD',
-                        $authUser?->id_usuario,
-                        'SEGURIDAD',
-                        'usuarios',
-                        $usuario->id_usuario,
-                        'USUARIO_ACTUALIZADO',
-                        $rolAnteriorCodigo . ':' . $estadoAnterior,
-                        $rolNuevoCodigo . ':' . $usuario->estado,
-                        $request->ip(),
-                        $request->userAgent(),
-                        null,
-                        'ALTA',
-                        "Usuario {$usuario->username} actualizado (rol {$rolAnteriorCodigo} -> {$rolNuevoCodigo}, estado {$usuario->estado}) por {$authUser?->username}",
-                    ]
-                );
-            } catch (\Throwable $e) {
-                // Evita romper la transacción si el trigger de BD ya audita el evento
-            }
+            DB::statement(
+                'SELECT seguridad.fn_registrar_evento(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?)',
+                [
+                    'SEGURIDAD',
+                    $authUser?->id_usuario,
+                    'SEGURIDAD',
+                    'usuarios',
+                    $usuario->id_usuario,
+                    'USUARIO_ACTUALIZADO',
+                    $rolAnteriorCodigo . ':' . $estadoAnterior,
+                    $rolNuevoCodigo . ':' . $usuario->estado,
+                    $request->ip(),
+                    $request->userAgent(),
+                    null,
+                    'ALTA',
+                    "Usuario {$usuario->username} actualizado (rol {$rolAnteriorCodigo} -> {$rolNuevoCodigo}, estado {$usuario->estado}) por {$authUser?->username}",
+                ]
+            );
         });
 
         return redirect()
