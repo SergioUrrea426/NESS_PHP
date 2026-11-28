@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SetPostgresSessionContext;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Database\Schema\Blueprint;
@@ -59,6 +60,7 @@ test('renders filtered customer records and summary counts', function () {
     $this->withoutMiddleware([
         Authenticate::class,
         EnsureEmailIsVerified::class,
+        SetPostgresSessionContext::class,
     ]);
 
     $this->get(route('comercial.clientes.index', [
@@ -70,5 +72,8 @@ test('renders filtered customer records and summary counts', function () {
         ->assertSee('Ada Lovelace')
         ->assertDontSee('Ada Enterprise')
         ->assertSee('1 resultado(s)')
+        ->assertSee('id="metric-clientes-total">2', false)
+        ->assertSee('id="metric-clientes-activos">1', false)
+        ->assertSee('id="metric-clientes-prospectos">1', false)
         ->assertSee('ada@example.test');
 });
