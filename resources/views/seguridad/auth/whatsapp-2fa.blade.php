@@ -7,10 +7,15 @@
 @endpush
 
 @section('content')
-<div class="min-h-[80vh] flex items-center justify-center p-2 sm:p-4">
-    <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-xl text-slate-800">
-        <div class="mb-6 text-center">
-            <span class="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-2">
+<div class="ness-auth-page">
+    @include('seguridad.auth.partials.background')
+    <div class="ness-auth-card w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl overflow-hidden border border-slate-200 p-5 sm:p-8 text-slate-800">
+        <div class="mb-5 text-center">
+            <div class="flex justify-center mb-3">
+                <img src="{{ asset('img/NESSlogoopti.png') }}" alt="NESS SOFT Logo"
+                     class="ness-auth-logo h-16 w-auto object-contain">
+            </div>
+            <span class="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
                 SEGUNDO FACTOR · WHATSAPP OTP
             </span>
             <h1 class="text-2xl font-bold text-[#0b3b80]">Verifica tu identidad</h1>
@@ -51,7 +56,7 @@
 
             <button type="submit"
                     id="btn-verificar-otp"
-                    class="btn-ness-primario">
+                    class="btn-ness-primario twofa-verify-button">
                 <span>Verificar código</span>
                 <span aria-hidden="true">→</span>
             </button>
@@ -66,6 +71,9 @@
                 </button>
             </form>
             <a href="{{ route('login') }}" class="text-slate-600 hover:text-slate-900">Volver al login</a>
+        </div>
+        <div class="mt-5 border-t border-slate-200/50 pt-3 text-center">
+            <p class="login-signature">Sistema protegido <span aria-hidden="true">•</span> By Erickishin</p>
         </div>
     </div>
 </div>

@@ -48,12 +48,12 @@ body.soc-body {
 
 /* SIDEBAR IZQUIERDO */
 .soc-sidebar {
-  width: 272px;
+  width: 248px;
   flex-shrink: 0;
   background: linear-gradient(180deg, #071020 0%, #040914 100%);
   border-right: 1px solid var(--line-glow);
   box-shadow: 0 0 36px rgba(0, 229, 255, 0.12), 14px 0 36px rgba(0, 0, 0, 0.65);
-  padding: 20px 16px;
+  padding: 16px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -66,8 +66,10 @@ body.soc-body {
 .soc-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  text-align: center;
   border-radius: 16px;
   background: rgba(0, 229, 255, 0.07);
   border: 1px solid rgba(0, 229, 255, 0.35);
@@ -85,17 +87,18 @@ body.soc-body {
 }
 
 .soc-brand-logo img {
-  height: 28px;
+  height: 20px;
   width: auto;
   display: block;
 }
 
 .soc-brand-name {
   font-weight: 900;
-  font-size: 0.98rem;
-  letter-spacing: 0.05em;
+  font-size: 0.78rem;
+  letter-spacing: 0.035em;
   color: var(--neon-cyan);
   text-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+  white-space: nowrap;
 }
 
 .soc-brand-tag {
@@ -107,16 +110,25 @@ body.soc-body {
 }
 
 .soc-operator {
-  background: rgba(13, 27, 51, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 15px;
-  padding: 12px;
-  margin-bottom: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 2px solid #10b981;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.soc-sidebar-divider {
+  height: 1px;
+  margin: 0 4px 16px;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .soc-operator-top {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   font-size: 0.66rem;
   font-weight: 800;
@@ -148,8 +160,8 @@ body.soc-body {
 }
 
 .soc-operator-role {
-  display: inline-block;
-  margin-top: 6px;
+  display: table;
+  margin: 6px auto 0;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -173,18 +185,19 @@ body.soc-body {
 .soc-menu {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  overflow: hidden;
 }
 
 .soc-menu-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 13px;
+  gap: 8px;
+  padding: 9px 10px;
   border-radius: 12px;
   color: #cbd5e1;
   text-decoration: none;
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 600;
   border: 1px solid transparent;
   transition: all 0.18s ease;
@@ -209,25 +222,51 @@ body.soc-body {
 }
 
 .soc-sidebar-bottom {
-  border-top: 1px solid rgba(148, 163, 184, 0.15);
-  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .soc-integrity-pill {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--neon-emerald);
+  gap: 8px;
+  color: #34d399;
   background: rgba(0, 245, 155, 0.09);
   border: 1px solid rgba(0, 245, 155, 0.28);
   border-radius: 10px;
-  padding: 7px 10px;
+  padding: 6px 8px;
+}
+
+.soc-integrity-pill i {
+  color: #34d399;
+}
+
+.soc-integrity-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.soc-integrity-copy strong {
+  color: #34d399;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.soc-integrity-copy small {
+  color: #6ee7b7;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .soc-logout {
@@ -236,12 +275,12 @@ body.soc-body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 11px;
   border: 1px solid rgba(255, 42, 95, 0.45);
   background: rgba(255, 42, 95, 0.16);
   color: #fecdd3;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.16s ease;

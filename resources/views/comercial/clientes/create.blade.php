@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
 </head>
 <body class="clients-page">
+    @include('partials.commercial-sidebar', ['activePage' => 'clientes'])
     <main class="client-create-page clients-management">
         <header class="client-create-header">
             <div class="header-title">

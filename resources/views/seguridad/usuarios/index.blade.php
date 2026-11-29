@@ -6,7 +6,7 @@
     <title>NESS SOFT - Usuarios y roles</title>
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/Usuarios.css') }}">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    @vite('resources/js/lucide-browser.ts')
     <style>
         :root {
             --ness-50: #eff8ff;
@@ -152,7 +152,35 @@
         .dashboard-main {
             flex: 1;
             min-width: 0;
-            padding: 8px 12px 24px;
+            width: calc(100% - 258px);
+            margin-left: 258px;
+            padding: 38px clamp(22px, 4vw, 58px) 48px;
+        }
+        .users-page-shell {
+            display: block;
+            min-height: 100vh;
+            gap: 0;
+            padding: 0;
+        }
+        .users-page-shell .dashboard-main {
+            width: calc(100% - var(--ness-sidebar-width, 260px));
+            margin-left: var(--ness-sidebar-width, 260px);
+        }
+        .users-page-shell .sidebar {
+            border-radius: 0;
+            box-shadow: 8px 0 32px rgba(18, 47, 80, 0.12);
+        }
+        @media (max-width: 650px) {
+            .users-page-shell .dashboard-main {
+                width: 100%;
+                margin-left: 0;
+                padding: 25px 16px 35px;
+            }
+            .users-page-shell .sidebar {
+                position: relative;
+                width: 100%;
+                border-radius: 0 0 18px 18px;
+            }
         }
         .btn-primary {
             background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
@@ -241,7 +269,7 @@
         }
     </style>
 </head>
-<body>
+<body class="clients-page">
 @php
     $usuarioActual = auth()->user();
     $puedeGestionarUsuarios = \Illuminate\Support\Facades\Gate::allows('gestionar-usuarios');
@@ -249,61 +277,8 @@
     $puedeCrearUsuario = \Illuminate\Support\Facades\Gate::allows('create', \App\Models\Seguridad\Usuario::class);
 @endphp
 
-<div class="dashboard-shell">
-    <aside class="dashboard-sidebar">
-        <div>
-            <div class="sidebar-logo-box">
-                <img
-                    src="{{ asset('img/NESSlogoopti.png') }}"
-                    alt="NESS SOFT"
-                    onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='block';"
-                >
-                <span style="display:none; font-weight:800; color:#075985;">NESS SOFT</span>
-            </div>
-
-            <div class="sidebar-user">
-                <div class="sidebar-user-avatar"><i data-lucide="user"></i></div>
-                <div>
-                    <div class="sidebar-user-name">
-                        {{ $usuarioActual?->nombres ?? $usuarioActual?->username ?? 'Administrador' }}
-                        <span class="sidebar-badge">{{ optional($usuarioActual?->rol)->codigo ?? 'Usuario' }}</span>
-                    </div>
-                    <div class="sidebar-status">● En línea</div>
-                </div>
-            </div>
-
-            <div class="sidebar-section-title">Navegación</div>
-            <nav class="sidebar-nav">
-                <a href="{{ route('dashboard') }}" class="sidebar-link"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
-                <a href="{{ Route::has('comercial.clientes.index') ? route('comercial.clientes.index') : '#' }}" class="sidebar-link"><i data-lucide="users"></i><span>Clientes</span></a>
-                <a href="#" class="sidebar-link"><i data-lucide="file-text"></i><span>Cotizaciones</span></a>
-                <a href="#" class="sidebar-link"><i data-lucide="target"></i><span>Oportunidades</span></a>
-            </nav>
-
-            @if ($puedeGestionarUsuarios || $puedeVerCiberseguridad)
-                <div class="sidebar-section-title">Configuración</div>
-                <nav class="sidebar-nav">
-                    @if ($puedeGestionarUsuarios && Route::has('seguridad.usuarios.index'))
-                        <a href="{{ route('seguridad.usuarios.index') }}" class="sidebar-link active"><i data-lucide="user-cog"></i><span>Usuarios y roles</span></a>
-                    @endif
-                    @if ($puedeVerCiberseguridad && Route::has('seguridad.ciberseguridad.index'))
-                        <a href="{{ route('seguridad.ciberseguridad.index') }}" class="sidebar-link"><i data-lucide="shield-check"></i><span>Seguridad y Permisos</span></a>
-                    @endif
-                </nav>
-            @endif
-        </div>
-
-        <div class="usuarios-sidebar-footer">
-            <div>
-                <strong>NESS SOFT</strong>
-                <span>v1.0 Producción</span>
-            </div>
-            <form method="POST" action="{{ route('logout') }}" class="usuarios-logout-form">
-                @csrf
-                <button type="submit" class="btn-logout-inline">Cerrar sesión</button>
-            </form>
-        </div>
-    </aside>
+<div class="dashboard-shell users-page-shell">
+    @include('partials.commercial-sidebar', ['activePage' => 'usuarios'])
 
     <main class="dashboard-main">
         <div class="users-management">
@@ -617,8 +592,6 @@
 
 <script src="{{ asset('js/Usuarios.js') }}"></script>
 <script>
-lucide.createIcons();
-
 document.addEventListener('DOMContentLoaded', () => {
     const modalCrear = document.getElementById('modal-crear-usuario');
     const btnAbrirCrear = document.getElementById('btn-abrir-crear-usuario');

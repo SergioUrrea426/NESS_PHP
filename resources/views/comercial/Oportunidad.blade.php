@@ -4,53 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NESS SOFT - Oportunidades</title>
-    <link rel="stylesheet" href="../css/styles.css">
-    <link rel="stylesheet" href="../css/oportunidades.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+    @vite('resources/js/lucide-browser.ts')
 </head>
-<body>
+<body class="clients-page">
 
-    <aside class="sidebar">
-        <div>
-            <div class="brand-container">
-                <img src="../img/NESSlogoopti.png" alt="NESS SOFT" class="brand-logo-img">
-            </div>
+    @include('partials.commercial-sidebar', ['activePage' => 'oportunidades'])
 
-            <div class="user-card">
-                <div class="user-avatar"><i data-lucide="user"></i></div>
-                <div class="user-info">
-                    <div class="name">Administrador <span class="role-badge">CEO</span></div>
-                    <div class="user-status"><span class="status-dot"></span> En línea</div>
-                </div>
-            </div>
-
-            <div class="nav-section-title">Navegación</div>
-            <ul class="nav-menu">
-                <li><a href="{{ route('dashboard') }}" class="nav-link"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a></li>
-                <li><a href="{{ route('comercial.clientes.index') }}" class="nav-link"><i data-lucide="users"></i> <span>Clientes</span></a></li>
-                <li><a href="{{ route('comercial.cotizaciones.index') }}" class="nav-link"><i data-lucide="file-text"></i> <span>Cotizaciones</span></a></li>
-                <li><a href="{{ route('comercial.oportunidades.index') }}" class="nav-link active"><i data-lucide="target"></i> <span>Oportunidades</span></a></li>
-            </ul>
-
-            <div class="nav-section-title">Configuración</div>
-            <ul class="nav-menu">
-                <li><a href="Usuarios.html" class="nav-link"><i data-lucide="user-cog"></i> <span>Usuarios y roles</span></a></li>
-                <li><a href="Usuarios.html" class="nav-link"><i data-lucide="shield-check"></i> <span>Seguridad y Permisos</span></a></li>
-            </ul>
-        </div>
-
-        <div class="sidebar-footer">
-            <i data-lucide="shield" style="color:#60a5fa;"></i>
-            <div>
-                <h4 style="font-size:0.8rem; color:white;">NESS SOFT</h4>
-                <p style="font-size:0.7rem; color:var(--text-sidebar-muted);">v1.0 Producción</p>
-            </div>
-        </div>
-    </aside>
-
-    <main class="main-wrapper">
+    <main class="main-wrapper opportunities-management">
         <header class="top-header">
             <div class="header-title">
+                <span class="eyebrow">
+                    <i data-lucide="target"></i>
+                    Gestión comercial
+                </span>
                 <h1>Pipeline de Oportunidades</h1>
                 <p>Seguimiento de negocios en negociación</p>
             </div>
@@ -80,10 +47,64 @@
             </div>
         </section>
 
+        @if (session('status'))
+            <div class="opportunities-alert success" role="status">{{ session('status') }}</div>
+        @endif
+
+        <section class="table-card opportunity-table-card">
+            <div class="table-heading">
+                <div>
+                    <h2>Oportunidades comerciales</h2>
+                    <p>{{ $oportunidades->total() }} oportunidad(es) registrada(s)</p>
+                </div>
+                <span class="data-source">PostgreSQL</span>
+            </div>
+            <div class="table-scroll">
+                <table class="ness-table">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Vendedor</th>
+                            <th>Etapa</th>
+                            <th>Valor estimado</th>
+                            <th>Cierre estimado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($oportunidades as $oportunidad)
+                            @php
+                                $cliente = $oportunidad->cliente;
+                                $nombreCliente = $cliente
+                                    ? ($cliente->razon_social ?: trim(($cliente->nombres ?? '').' '.($cliente->apellidos ?? '')))
+                                    : 'Sin cliente';
+                            @endphp
+                            <tr>
+                                <td><strong>{{ $nombreCliente }}</strong></td>
+                                <td>{{ $oportunidad->vendedor?->nombres ?? '—' }}</td>
+                                <td>{{ ucfirst(strtolower(str_replace('_', ' ', $oportunidad->etapa->value))) }}</td>
+                                <td><strong>$ {{ number_format((float) $oportunidad->valor_estimado, 0, ',', '.') }}</strong></td>
+                                <td>{{ $oportunidad->fecha_cierre_estimada?->format('d/m/Y') ?? '—' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="empty-state">No hay oportunidades registradas.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-wrapper">{{ $oportunidades->links() }}</div>
+        </section>
+
         <div id="opportunities-alert" class="opportunities-alert" role="status" aria-live="polite"></div>
     </main>
 
-    <script src="../js/oportunidades.js"></script>
-    <script>lucide.createIcons();</script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        });
+    </script>
 </body>
 </html>

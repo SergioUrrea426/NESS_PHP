@@ -1,18 +1,18 @@
-.input-error {
+.ness-auth-page .input-error {
     border-color: #ef4444 !important;
     background-color: #fef2f2 !important;
     color: #1e293b !important;
 }
 
-.input-error:focus {
+.ness-auth-page .input-error:focus {
     box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;
 }
 
-.input-field {
+.ness-auth-page .input-field {
     transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.btn-loading {
+.ness-auth-page .btn-loading {
     opacity: 0.8;
     cursor: wait;
     pointer-events: none;
@@ -21,6 +21,317 @@
 .ness-auth-page,
 .ness-auth-card {
     box-sizing: border-box;
+}
+
+.ness-auth-page {
+    position: relative;
+    left: 50%;
+    display: flex;
+    width: 100vw;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    margin-top: -2rem;
+    margin-bottom: -2rem;
+    padding: clamp(1rem, 3vh, 2rem);
+    overflow: hidden;
+    isolation: isolate;
+    transform: translateX(-50%);
+    background-color: #050b14;
+    background-image: radial-gradient(circle at 50% 50%, #132e52 0%, #091526 65%, #050b14 100%);
+    background-size: cover;
+    background-position: center;
+}
+
+.ness-auth-network {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.ness-auth-particles-fine {
+    animation: ness-auth-twinkle 4.8s ease-in-out infinite alternate;
+    animation-delay: -1.6s;
+}
+
+.ness-auth-particles-cyan {
+    animation: ness-auth-twinkle 3.6s ease-in-out infinite alternate;
+    animation-delay: -0.8s;
+}
+
+.ness-auth-particles-bright {
+    filter: drop-shadow(0 0 4px #38BDF8);
+    animation: ness-auth-twinkle 6s ease-in-out infinite alternate;
+    animation-delay: -2.4s;
+}
+
+@keyframes ness-auth-twinkle {
+    from {
+        opacity: 0.65;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.ness-auth-glow {
+    position: absolute;
+    top: 50%;
+    z-index: 0;
+    width: clamp(240px, 24vw, 380px);
+    height: clamp(180px, 20vw, 320px);
+    border-radius: 50%;
+    background: rgba(14, 165, 233, 0.15);
+    filter: blur(64px);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.ness-auth-glow-left {
+    left: 5%;
+}
+
+.ness-auth-glow-right {
+    right: 5%;
+}
+
+.ness-auth-watermark {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: clamp(240px, 26.4vw, 380px);
+    aspect-ratio: 2048 / 667;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.ness-auth-logo-metal-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    -webkit-mask-image: var(--logo-mask-image);
+    mask-image: var(--logo-mask-image);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+.ness-auth-logo-metal-wrapper::after {
+    position: absolute;
+    top: -20%;
+    left: -150%;
+    z-index: 2;
+    width: 80%;
+    height: 140%;
+    background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.15) 45%, rgba(186, 230, 253, 0.75) 50%, rgba(255, 255, 255, 0.15) 55%, transparent 80%);
+    content: "";
+    pointer-events: none;
+    transform: skewX(-20deg);
+    animation: ness-auth-comet-sweep 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ness-auth-watermark-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0.95;
+    filter: grayscale(100%) brightness(2.2) contrast(1.3) drop-shadow(0 0 18px rgba(56, 189, 248, 0.35));
+}
+
+.ness-auth-watermark-left {
+    left: 5%;
+}
+
+.ness-auth-watermark-right {
+    right: 5%;
+}
+
+.ness-auth-watermark-right .ness-auth-logo-metal-wrapper::after {
+    animation-delay: 1.5s;
+}
+
+@keyframes ness-auth-comet-sweep {
+    0% {
+        left: -150%;
+    }
+
+    30% {
+        left: 180%;
+    }
+
+    100% {
+        left: 180%;
+    }
+}
+
+.ness-auth-card {
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 60px rgba(6, 182, 212, 0.12);
+}
+
+.ness-auth-card header {
+    padding-top: 1.5rem;
+    padding-bottom: 0.75rem;
+}
+
+.ness-auth-logo {
+    max-height: 5rem;
+}
+
+.login-status-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.login-status-check {
+    display: inline-grid;
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: 0 0 1.125rem;
+    place-items: center;
+    border-radius: 50%;
+    color: #ffffff;
+    background: #10b981;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.login-remember-checkbox {
+    position: relative;
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: 0 0 1.125rem;
+    appearance: none;
+    border: 1.5px solid #94a3b8;
+    border-radius: 0.3rem;
+    background: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.login-remember-checkbox:checked {
+    border-color: #0284c7;
+    background: #0284c7;
+}
+
+.login-remember-checkbox::after {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    width: 6px;
+    height: 10px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    content: "";
+    opacity: 0;
+    transform: rotate(45deg) scale(0.7);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.login-remember-checkbox:checked::after {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+}
+
+.login-remember-checkbox:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+}
+
+.login-submit-button {
+    background: linear-gradient(90deg, #0b3b80 0%, #0284c7 100%);
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.login-submit-button:hover {
+    background: #0369a1;
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.38);
+    transform: translateY(-1px);
+}
+
+.login-two-factor-card {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #064e3b;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);
+}
+
+.login-two-factor-card:hover {
+    border-color: #6ee7b7;
+    background: #d1fae5;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.14);
+}
+
+.login-two-factor-icons {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.login-two-factor-shield {
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    border-radius: 0.55rem;
+    color: #ffffff;
+    background: #10b981;
+}
+
+.login-two-factor-whatsapp {
+    color: #10b981;
+    font-size: 1rem;
+}
+
+.login-two-factor-title {
+    color: #065f46;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+}
+
+.login-two-factor-card:hover .login-two-factor-title {
+    color: #047857;
+}
+
+.login-two-factor-description {
+    color: #047857;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.login-two-factor-chevron {
+    flex: 0 0 auto;
+    color: #059669;
+    font-size: 10px;
+    transition: transform 0.2s ease;
+}
+
+.login-two-factor-card:hover .login-two-factor-chevron {
+    transform: translateX(2px);
+}
+
+.login-signature {
+    margin-top: 0.25rem;
+    color: #64748b;
+    font-size: 12.5px;
+    font-weight: 500;
 }
 
 #btn-verificar-otp,
@@ -49,21 +360,46 @@
     content: none;
 }
 
-button,
-a,
-input,
-select {
+.twofa-verify-button {
+    background: #0284c7;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.twofa-verify-button:hover {
+    background-color: #0369a1;
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.4);
+}
+
+.ness-auth-page button,
+.ness-auth-page a,
+.ness-auth-page input,
+.ness-auth-page select {
     -webkit-tap-highlight-color: transparent;
 }
 
 @media (max-width: 640px) {
-    #loginForm {
+    .ness-auth-page #loginForm {
         padding-left: 1.25rem;
         padding-right: 1.25rem;
     }
 
-    .min-h-\[82vh\] {
-        min-height: calc(100vh - 6rem);
+    .ness-auth-page {
+        padding: 1rem;
     }
-    
+}
+
+@media (max-width: 1023px) {
+    .ness-auth-watermark {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ness-auth-logo-metal-wrapper::after,
+    .ness-auth-particles-fine,
+    .ness-auth-particles-cyan,
+    .ness-auth-particles-bright {
+        animation: none;
+    }
 }
