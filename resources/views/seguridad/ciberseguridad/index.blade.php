@@ -89,6 +89,10 @@
                 <i data-lucide="refresh-cw"></i>
                 <span>Actualizar bitácora</span>
             </a>
+            <a href="{{ route('seguridad.ciberseguridad.exportar', request()->query()) }}" class="soc-btn-ghost">
+                <i data-lucide="download"></i>
+                <span>Exportar informe</span>
+            </a>
         </header>
 
         <!-- KPIS -->

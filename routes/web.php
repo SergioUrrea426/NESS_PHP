@@ -117,6 +117,7 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
         ->name('seguridad.ciberseguridad.')
         ->middleware('can:ver-ciberseguridad')
         ->group(function () {
+            Route::get('/exportar', [CiberseguridadController::class, 'exportar'])->name('exportar');
             Route::get('/', [CiberseguridadController::class, 'index'])->name('index');
         });
 });
