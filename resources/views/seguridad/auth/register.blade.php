@@ -7,11 +7,13 @@
 @endpush
 
 @section('content')
-<div class="min-h-[82vh] flex items-center justify-center p-2 sm:p-4 rounded-3xl">
-    <main class="w-full max-w-lg bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
-        <header class="px-8 pt-8 pb-4 text-center">
+<div class="ness-auth-page">
+    @include('seguridad.auth.partials.background')
+    <main class="ness-auth-card w-full max-w-lg bg-white/95 backdrop-blur-md rounded-2xl overflow-hidden border border-slate-200 text-slate-800">
+        <header class="px-8 pt-6 pb-3 text-center">
             <div class="flex justify-center mb-3">
-                <img src="{{ asset('img/NESSlogoopti.png') }}" alt="NESS SOFT Logo" class="h-20 w-auto object-contain">
+                <img src="{{ asset('img/NESSlogoopti.png') }}" alt="NESS SOFT Logo"
+                     class="ness-auth-logo h-20 w-auto object-contain">
             </div>
             <h1 class="text-xl font-bold text-[#0b3b80] tracking-tight">Registro de Primera Vez</h1>
             <p class="text-xs text-slate-500 mt-1 uppercase tracking-wider font-semibold">

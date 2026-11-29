@@ -3,18 +3,18 @@
 @section('title', 'Iniciar Sesión - NESS SOFT')
 
 @push('styles')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
 @endpush
 
 @section('content')
-<div class="min-h-[82vh] flex items-center justify-center p-2 sm:p-4 rounded-3xl">
-    <main class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200 text-slate-800">
+<div class="ness-auth-page">
+    @include('seguridad.auth.partials.background')
 
-        <header class="px-8 pt-8 pb-4 text-center">
+    <main class="ness-auth-card w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl overflow-hidden border border-slate-200 text-slate-800">
+        <header class="px-8 pt-6 pb-3 text-center">
             <div class="flex justify-center mb-3">
                 <img src="{{ asset('img/NESSlogoopti.png') }}" alt="NESS SOFT Logo"
-                     class="h-24 w-auto object-contain transition-all duration-300 hover:scale-105">
+                     class="ness-auth-logo h-20 w-auto object-contain transition-all duration-300 hover:scale-105">
             </div>
             <h1 class="text-xl font-bold text-[#0b3b80] tracking-tight">CRM - CORPORATIVO</h1>
             <p class="text-xs text-slate-500 mt-1 uppercase tracking-wider font-semibold">
@@ -22,12 +22,13 @@
             </p>
         </header>
 
-        <form id="loginForm" method="POST" action="{{ route('login.attempt') }}" class="px-8 pb-8 space-y-4" novalidate>
+        <form id="loginForm" method="POST" action="{{ route('login.attempt') }}" class="ness-auth-form px-8 pb-6 space-y-3" novalidate>
             @csrf
 
             @if (session('status'))
-                <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 font-medium">
-                    {{ session('status') }}
+                <div class="login-status-alert p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 font-medium">
+                    <span class="login-status-check" aria-hidden="true">✓</span>
+                    <span>{{ session('status') }}</span>
                 </div>
             @endif
 
@@ -89,7 +90,7 @@
             <div class="flex items-center justify-between pt-1">
                 <div class="flex items-center">
                     <input id="remember-me" name="remember" type="checkbox" {{ old('remember') ? 'checked' : '' }}
-                           class="h-4 w-4 text-[#0b3b80] focus:ring-[#00a2e8] border-slate-300 rounded cursor-pointer">
+                           class="login-remember-checkbox">
                     <label for="remember-me" class="ml-2 block text-sm text-slate-600 cursor-pointer select-none">
                         Recordarme en este dispositivo
                     </label>
@@ -97,7 +98,7 @@
             </div>
 
             <button type="submit" id="submitBtn"
-                    class="w-full mt-2 bg-gradient-to-r from-[#0b3b80] to-[#00a2e8] hover:from-[#072758] hover:to-[#0b3b80] text-white font-medium py-2.5 px-4 rounded-lg shadow-lg shadow-[#0b3b80]/30 focus:outline-none focus:ring-2 focus:ring-[#00a2e8] focus:ring-offset-2 transition-all duration-200 text-sm flex items-center justify-center gap-2">
+                    class="login-submit-button w-full mt-2 text-white font-semibold py-2.5 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#00a2e8] focus:ring-offset-2 transition-all duration-200 text-sm flex items-center justify-center gap-2">
                 <span id="btnText">Ingresar al Sistema</span>
                 <i class="fa-solid fa-arrow-right text-xs" id="btnIcon"></i>
             </button>
@@ -113,7 +114,7 @@
                 </a>
             </div>
 
-            <div class="relative my-5">
+            <div class="relative my-3">
                 <div class="absolute inset-0 flex items-center">
                     <div class="w-full border-t border-slate-200"></div>
                 </div>
@@ -124,30 +125,34 @@
 
             <div class="flex justify-center">
                 <a href="{{ route('2fa.whatsapp.show') }}"
-                   class="w-full group relative flex items-center justify-between px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-50/90 via-sky-100/60 to-slate-50/90 hover:from-sky-100 hover:via-sky-200/50 hover:to-sky-50 border border-sky-200/80 hover:border-sky-400/80 text-slate-700 shadow-sm hover:shadow-md hover:shadow-sky-500/10 transition-all duration-300">
-                    <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-br from-[#0b3b80] to-sky-600 text-white shadow-sm shadow-[#0b3b80]/20 group-hover:scale-105 transition-transform duration-200 shrink-0">
+                   class="login-two-factor-card w-full group relative flex items-center justify-between px-4 py-2.5 rounded-xl transition-all duration-300">
+                    <span class="login-two-factor-icons">
+                        <span class="login-two-factor-shield">
                         <i class="fa-solid fa-shield-halved text-xs"></i>
+                        </span>
+                        <i class="fa-brands fa-whatsapp login-two-factor-whatsapp" aria-hidden="true"></i>
                     </span>
                     <div class="flex flex-col text-center mx-auto">
-                        <span class="text-[11px] font-bold text-[#072758] uppercase tracking-wider group-hover:text-sky-700 transition-colors">
+                        <span class="login-two-factor-title">
                             Autenticación 2FA
                         </span>
-                        <span class="text-[10px] text-slate-500 font-medium group-hover:text-slate-600 transition-colors">
+                        <span class="login-two-factor-description">
                             Doble Factor por WhatsApp
                         </span>
                     </div>
-                    <i class="fa-solid fa-chevron-right text-[10px] text-sky-500/70 group-hover:text-sky-600 group-hover:translate-x-0.5 transition-all duration-200 shrink-0"></i>
+                    <i class="fa-solid fa-chevron-right login-two-factor-chevron"></i>
                 </a>
             </div>
         </form>
 
-        <footer class="px-8 py-4 bg-slate-50/80 border-t border-slate-100 text-center">
+        <footer class="px-8 py-3 bg-slate-50/80 border-t border-slate-100 text-center">
             <p class="text-xs text-slate-500">
                 ¿Necesitas acceso?
                 <a href="mailto:soporte@nesssoft.com" class="font-semibold text-[#0b3b80] hover:text-[#00a2e8] transition-colors">
                     Contactar a soporte
                 </a>
             </p>
+            <p class="login-signature">Sistema protegido <span aria-hidden="true">•</span> By Erickishin</p>
         </footer>
     </main>
 </div>

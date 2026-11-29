@@ -7,8 +7,10 @@ proyecto, donde se encuentran `composer.json` y `package.json`.
 
 - Git.
 - PHP 8.4.1 o superior y Composer 2.
+- Extension PHP `gd` (requerida por PhpSpreadsheet); habilita tambien `pdo_pgsql`
+  para PostgreSQL o `pdo_sqlite` para SQLite.
 - Node.js 22.18 o superior (o 24.11 o superior) y npm.
-- Para PostgreSQL: Docker Desktop y la extension `pdo_pgsql` de PHP.
+- Para PostgreSQL: Docker Desktop.
 
 ## Obtener el codigo
 

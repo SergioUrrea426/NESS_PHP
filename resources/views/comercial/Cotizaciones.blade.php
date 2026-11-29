@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NESS SOFT - Cotizaciones</title>
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    @vite('resources/js/lucide-browser.ts')
 </head>
 <body class="clients-page">
     @include('partials.commercial-sidebar', ['activePage' => 'cotizaciones'])

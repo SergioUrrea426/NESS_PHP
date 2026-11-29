@@ -27,12 +27,29 @@
 
 .user-summary-card {
     position: relative;
-    background: var(--card-bg);
-    border: 1px solid var(--border-light);
-    border-top: 3px solid var(--ness-500);
-    border-radius: 16px;
-    padding: 18px 20px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    min-height: 112px;
+    overflow: hidden;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(244, 250, 255, 0.98));
+    border: 1px solid rgba(112, 179, 226, 0.48);
+    border-top: 3px solid #38a9df;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow:
+        0 12px 30px rgba(42, 117, 166, 0.10),
+        0 0 18px rgba(56, 189, 248, 0.08);
+    transition:
+        transform 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.user-summary-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(14, 165, 233, 0.58);
+    box-shadow:
+        0 16px 34px rgba(42, 117, 166, 0.14),
+        0 0 22px rgba(56, 189, 248, 0.16);
 }
 
 .user-summary-card strong {
@@ -44,10 +61,19 @@
 
 .user-summary-card svg {
     position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 22px;
-    color: var(--ness-600);
+    top: 18px;
+    right: 18px;
+    width: 42px;
+    height: 42px;
+    padding: 10px;
+    border: 1px solid #d6ebfa;
+    border-radius: 13px;
+    color: #0878bd;
+    background: linear-gradient(145deg, #eff8ff 0%, #dcefff 100%);
+    box-shadow: 0 7px 16px rgba(33, 133, 195, 0.12);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
 }
 
 .summary-label {
@@ -65,6 +91,58 @@
     margin-bottom: 18px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
     background: linear-gradient(145deg, #ffffff 0%, #f1faff 100%);
+    border-radius: 20px;
+    border-color: rgba(112, 179, 226, 0.42);
+    box-shadow:
+        0 12px 30px rgba(42, 117, 166, 0.10),
+        0 0 18px rgba(56, 189, 248, 0.08);
+}
+
+.users-management .top-header {
+    border: 0;
+    border-radius: 20px;
+    box-shadow: none;
+    margin-bottom: 22px;
+}
+
+.users-management .users-alert {
+    border-radius: 14px;
+}
+
+.users-management .search-box,
+.users-management .controls-card .form-control {
+    border-radius: 12px;
+}
+
+.users-management .btn-primary,
+.users-management .btn-secondary {
+    border-radius: 12px;
+    transition:
+        transform 160ms ease,
+        box-shadow 160ms ease,
+        border-color 160ms ease;
+}
+
+.users-management .btn-primary:hover,
+.users-management .btn-secondary:hover {
+    transform: translateY(-2px);
+}
+
+.users-management .table-card,
+.users-management .user-summary-card,
+.users-management .controls-card {
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(244, 250, 255, 0.98));
+}
+
+.users-management .ness-table tbody tr {
+    transition:
+        background 140ms ease,
+        box-shadow 140ms ease;
+}
+
+.users-management .ness-table tbody tr:hover {
+    background: linear-gradient(90deg, rgba(239, 248, 255, 0.92), rgba(255, 255, 255, 0.98));
 }
 
 .users-management .search-box {
@@ -105,10 +183,24 @@
 
 .users-management .table-card {
     background: var(--card-bg);
-    border: 1px solid var(--border-light);
-    border-radius: 18px;
+    border: 1px solid rgba(112, 179, 226, 0.42);
+    border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    box-shadow:
+        0 12px 30px rgba(42, 117, 166, 0.10),
+        0 0 18px rgba(56, 189, 248, 0.08);
+    transition:
+        transform 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.users-management .table-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(14, 165, 233, 0.58);
+    box-shadow:
+        0 16px 34px rgba(42, 117, 166, 0.14),
+        0 0 22px rgba(56, 189, 248, 0.16);
 }
 
 .table-heading {

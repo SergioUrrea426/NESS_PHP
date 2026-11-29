@@ -14,44 +14,144 @@
     $usuarioActual = auth()->user();
     $puedeGestionarUsuarios = \Illuminate\Support\Facades\Gate::allows('gestionar-usuarios');
     $puedeVerCiberseguridad = \Illuminate\Support\Facades\Gate::allows('ver-ciberseguridad');
+    $nombreUsuario = trim((string) ($usuarioActual?->nombres ?? $usuarioActual?->name ?? 'Administrador'));
+    $palabrasUsuario = preg_split('/\s+/', $nombreUsuario) ?: [];
+    $iniciales = strtoupper(
+        mb_substr($palabrasUsuario[0] ?? 'A', 0, 1)
+        .mb_substr($palabrasUsuario[1] ?? '', 0, 1)
+    );
 @endphp
 
+<button type="button" class="mobile-sidebar-toggle" id="mobile-sidebar-toggle" aria-label="Abrir navegación" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
+</button>
+<button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Cerrar navegación"></button>
+
 <aside class="sidebar" aria-label="Navegación principal">
+    <button type="button" class="sidebar-collapse-toggle toggle-btn" id="sidebar-collapse-toggle" aria-label="Colapsar navegación" aria-expanded="true">
+        <svg class="collapse-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m14 6-6 6 6 6"></path>
+        </svg>
+    </button>
+
     <div class="sidebar-main">
         <div class="brand-container">
             <img src="{{ asset('img/NESSlogoopti.png') }}" alt="NESS SOFT" class="brand-logo-img" onerror="this.style.display='none';">
+            <img src="{{ asset('img/ness-isotipo.jpg') }}" alt="" class="brand-isotipo-image" aria-hidden="true">
         </div>
         <div class="user-card">
-            <div class="user-avatar"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg></div>
+            <div class="user-avatar">
+                <span>{{ $iniciales }}</span>
+                <span class="avatar-status" aria-label="En línea"></span>
+            </div>
             <div class="user-info">
                 <div class="name">
-                    <span>{{ $usuarioActual?->nombres ?? $usuarioActual?->name ?? 'Administrador' }}</span>
-                    <span class="role-badge">{{ $usuarioActual?->rol?->codigo ?? 'Usuario' }}</span>
+                    <span title="{{ $nombreUsuario }}">{{ $nombreUsuario }}</span>
                 </div>
-                <div class="user-status"><span class="status-dot"></span>En línea</div>
+                <div class="profile-meta">
+                    <span class="role-badge">{{ $usuarioActual?->rol?->codigo ?? 'Usuario' }}</span>
+                    <span class="profile-online">En línea</span>
+                </div>
             </div>
         </div>
-        <p class="nav-section-title">Navegación</p>
-        <nav><ul class="nav-menu">
-            <li><a href="{{ route('dashboard') }}" class="nav-link @if(($activePage ?? '') === 'dashboard') active @endif"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"></use></svg><span>Dashboard</span></a></li>
-            <li><a href="{{ route('comercial.clientes.index') }}" class="nav-link @if(($activePage ?? '') === 'clientes') active @endif"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg><span>Clientes</span></a></li>
-            <li><a href="{{ route('comercial.cotizaciones.index') }}" class="nav-link @if(($activePage ?? '') === 'cotizaciones') active @endif"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg><span>Cotizaciones</span></a></li>
-            <li><a href="{{ route('comercial.oportunidades.index') }}" class="nav-link @if(($activePage ?? '') === 'oportunidades') active @endif"><svg class="icon" aria-hidden="true"><use href="#icon-target"></use></svg><span>Oportunidades</span></a></li>
-        </ul></nav>
-        @if ($puedeGestionarUsuarios || $puedeVerCiberseguridad)
-            <p class="nav-section-title">Configuración</p>
-            <nav><ul class="nav-menu">
-                @if ($puedeGestionarUsuarios && Route::has('seguridad.usuarios.index'))
-                    <li><a href="{{ route('seguridad.usuarios.index') }}" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#icon-user-cog"></use></svg><span>Usuarios y roles</span></a></li>
-                @endif
-                @if ($puedeVerCiberseguridad && Route::has('seguridad.ciberseguridad.index'))
-                    <li><a href="{{ route('seguridad.ciberseguridad.index') }}" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg><span>Seguridad y permisos</span></a></li>
-                @endif
-            </ul></nav>
-        @endif
+        <nav class="sidebar-navigation" aria-label="Secciones principales">
+            <div class="sidebar-nav-group sidebar-nav-group-primary">
+                <p class="nav-section-title">Navegación</p>
+                <ul class="nav-menu">
+                    <li><a href="{{ route('dashboard') }}" class="nav-link @if(($activePage ?? '') === 'dashboard') active @endif" data-tooltip="Dashboard"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"></use></svg><span>Dashboard</span></a></li>
+                    <li><a href="{{ route('comercial.clientes.index') }}" class="nav-link @if(($activePage ?? '') === 'clientes') active @endif" data-tooltip="Clientes"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg><span>Clientes</span></a></li>
+                    <li><a href="{{ route('comercial.cotizaciones.index') }}" class="nav-link @if(($activePage ?? '') === 'cotizaciones') active @endif" data-tooltip="Cotizaciones"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg><span>Cotizaciones</span></a></li>
+                    <li><a href="{{ route('comercial.oportunidades.index') }}" class="nav-link @if(($activePage ?? '') === 'oportunidades') active @endif" data-tooltip="Oportunidades"><svg class="icon" aria-hidden="true"><use href="#icon-target"></use></svg><span>Oportunidades</span></a></li>
+                </ul>
+            </div>
+            <div class="nav-divider"></div>
+            @if ($puedeGestionarUsuarios || $puedeVerCiberseguridad)
+                <div class="sidebar-nav-group sidebar-nav-group-settings">
+                    <p class="nav-section-title">Configuración</p>
+                    <ul class="nav-menu">
+                    @if ($puedeGestionarUsuarios && Route::has('seguridad.usuarios.index'))
+                        <li><a href="{{ route('seguridad.usuarios.index') }}" class="nav-link @if(($activePage ?? '') === 'usuarios') active @endif" data-tooltip="Usuarios y roles"><svg class="icon" aria-hidden="true"><use href="#icon-user-cog"></use></svg><span>Usuarios y roles</span></a></li>
+                    @endif
+                    @if ($puedeVerCiberseguridad && Route::has('seguridad.ciberseguridad.index'))
+                        <li><a href="{{ route('seguridad.ciberseguridad.index') }}" class="nav-link" data-tooltip="Seguridad y permisos"><svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg><span>Seguridad y permisos</span></a></li>
+                    @endif
+                    </ul>
+                </div>
+            @endif
+        </nav>
     </div>
     <div class="sidebar-footer-stack">
-        <div class="sidebar-footer"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg><div><h4>NESS SOFT</h4><p>v1.0 Producción</p></div></div>
+        <div class="sidebar-security-badge">
+            <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+            <span class="security-badge-copy">
+                <strong>Ciberseguridad activa</strong>
+                <small>by Erickishin</small>
+            </span>
+        </div>
         <form method="POST" action="{{ route('logout') }}" class="logout-form">@csrf<button type="submit" class="btn-sidebar-logout"><svg class="icon" aria-hidden="true"><use href="#icon-log-out"></use></svg><span>Cerrar sesión</span></button></form>
     </div>
 </aside>
+
+<script>
+    (() => {
+        const storageKey = 'ness_sidebar_collapsed';
+        const body = document.body;
+        const sidebar = document.querySelector('.sidebar');
+        const collapseToggle = document.getElementById('sidebar-collapse-toggle');
+        const mobileToggle = document.getElementById('mobile-sidebar-toggle');
+        const backdrop = document.getElementById('sidebar-backdrop');
+
+        if (!sidebar) return;
+
+        const applyCollapsedState = (collapsed) => {
+            body.classList.toggle('sidebar-collapsed', collapsed);
+            if (collapseToggle) {
+                collapseToggle.setAttribute('aria-expanded', String(!collapsed));
+                collapseToggle.setAttribute('aria-label', collapsed ? 'Expandir navegación' : 'Colapsar navegación');
+            }
+        };
+
+        applyCollapsedState(window.localStorage.getItem(storageKey) === 'true');
+
+        sidebar.querySelectorAll('.nav-link').forEach((link) => {
+            const positionTooltip = () => {
+                const bounds = link.getBoundingClientRect();
+                link.style.setProperty('--sidebar-tooltip-top', `${bounds.top + bounds.height / 2}px`);
+            };
+
+            link.addEventListener('mouseenter', positionTooltip);
+            link.addEventListener('focus', positionTooltip);
+        });
+
+        collapseToggle?.addEventListener('click', () => {
+            if (window.innerWidth < 768) return;
+            const collapsed = !body.classList.contains('sidebar-collapsed');
+            applyCollapsedState(collapsed);
+            window.localStorage.setItem(storageKey, String(collapsed));
+        });
+
+        const openMobile = () => {
+            body.classList.add('sidebar-mobile-open');
+            mobileToggle?.setAttribute('aria-expanded', 'true');
+        };
+
+        const closeMobile = () => {
+            body.classList.remove('sidebar-mobile-open');
+            mobileToggle?.setAttribute('aria-expanded', 'false');
+        };
+
+        mobileToggle?.addEventListener('click', openMobile);
+        backdrop?.addEventListener('click', closeMobile);
+        sidebar.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+            if (window.innerWidth < 768) closeMobile();
+        }));
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeMobile();
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) closeMobile();
+        });
+    })();
+</script>

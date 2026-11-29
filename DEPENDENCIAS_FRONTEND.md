@@ -80,6 +80,8 @@ Los paquetes PHP relacionados son `inertiajs/inertia-laravel` y
 | `tailwind-merge` | `^3.0.1` | Combina clases Tailwind sin conflictos. |
 | `clsx` | `^2.1.1` | Construye nombres de clase de forma condicionada. |
 | `class-variance-authority` | `^0.7.1` | Define variantes de componentes como botones y badges. |
+| `@fortawesome/fontawesome-free` | `^7.3.1` | Sirve localmente los iconos Font Awesome usados en autenticacion. |
+| `lucide` | `^1.84.0` | Renderiza localmente los iconos `data-lucide` de las vistas Blade. |
 | `lucide-react` | `^0.475.0` | Iconos SVG para React. |
 | `sonner` | `^2.0.0` | Notificaciones tipo toast. |
 | `input-otp` | `^1.4.2` | Entrada de codigos OTP. |

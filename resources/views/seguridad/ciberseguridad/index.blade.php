@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NESS SOFT · SOC Ciberseguridad</title>
     <link rel="stylesheet" href="{{ asset('css/ciberseguridad.css') }}">
-    <script src="https://unpkg.com/lucide@latest"></script>
+    @vite('resources/js/lucide-browser.ts')
 </head>
 <body class="soc-body">
 <div class="soc-shell">
@@ -17,16 +17,13 @@
                     <img src="{{ asset('img/NESSlogoopti.png') }}" alt="NESS SOFT"
                          onerror="this.parentElement.style.display='none';">
                 </div>
-                <div>
-                    <div class="soc-brand-name">NESS SOFT</div>
-                    <div class="soc-brand-tag">SOC COMMAND</div>
-                </div>
+                <div class="soc-brand-name">SOC COMMANDER</div>
             </div>
 
             <div class="soc-operator">
                 <div class="soc-operator-top">
                     <span class="soc-pulse"></span>
-                    <span class="soc-operator-status">OPERADOR ACTIVO</span>
+                    <span class="soc-operator-status">Threat Hunter active</span>
                 </div>
                 <div class="soc-operator-user">
                     {{ auth()->user()->nombres ?? auth()->user()->username ?? 'Analista SOC' }}
@@ -35,6 +32,7 @@
                     ROL: {{ optional(auth()->user()->rol)->codigo ?? 'ADSIS' }}
                 </div>
             </div>
+            <div class="soc-sidebar-divider" aria-hidden="true"></div>
 
             <div class="soc-menu-label">Navegación del sistema</div>
             <nav class="soc-menu">
@@ -60,7 +58,10 @@
         <div class="soc-sidebar-bottom">
             <div class="soc-integrity-pill">
                 <i data-lucide="lock"></i>
-                <span>SHA-256 Chain Active</span>
+                <span class="soc-integrity-copy">
+                    <strong>Ciberseguridad activa</strong>
+                    <small>by Erickishin</small>
+                </span>
             </div>
 
             <form method="POST" action="{{ route('logout') }}">
