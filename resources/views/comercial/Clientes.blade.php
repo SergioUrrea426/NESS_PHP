@@ -126,16 +126,16 @@
                         </a>
                     </li>
                     <li>
-                        <button type="button" class="nav-link">
+                        <a href="{{ route('comercial.cotizaciones.index') }}" class="nav-link">
                             <svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>
                             <span>Cotizaciones</span>
-                        </button>
+                        </a>
                     </li>
                     <li>
-                        <button type="button" class="nav-link">
+                        <a href="{{ route('comercial.oportunidades.index') }}" class="nav-link">
                             <svg class="icon" aria-hidden="true"><use href="#icon-target"></use></svg>
                             <span>Oportunidades</span>
-                        </button>
+                        </a>
                     </li>
                 </ul>
             </nav>

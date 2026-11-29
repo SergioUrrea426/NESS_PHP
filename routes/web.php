@@ -57,8 +57,8 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
             ? DB::table('comercial.clientes')->count()
             : 0;
 
-        $cotizacionesTotal = Schema::hasTable('comercial.cotizaciones')
-            ? DB::table('comercial.cotizaciones')->count()
+        $cotizacionesTotal = Schema::hasTable('comercial.ventas')
+            ? DB::table('comercial.ventas')->count()
             : 0;
 
         $oportunidadesTotal = Schema::hasTable('comercial.oportunidades')
@@ -66,9 +66,9 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
             : 0;
 
         $ventasMes = 0;
-        if (Schema::hasTable('comercial.cotizaciones')) {
-            $ventasMes = (float) DB::table('comercial.cotizaciones')
-                ->where('id_estado_cotizacion', 3)
+        if (Schema::hasTable('comercial.ventas')) {
+            $ventasMes = (float) DB::table('comercial.ventas')
+                ->where('estado', 'CONFIRMADA')
                 ->sum('total');
         }
 
@@ -90,6 +90,8 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
         ->name('comercial.clientes.store');
     Route::get('/comercial/clientes', [ClientesController::class, 'index'])
         ->name('comercial.clientes.index');
+    Route::get('/comercial/clientes/exportar', [ClientesController::class, 'exportar'])
+        ->name('comercial.clientes.exportar');
     Route::get('/comercial/oportunidades', [OportunidadesController::class, 'index'])
         ->name('comercial.oportunidades.index');
     Route::post('/comercial/oportunidades', [OportunidadesController::class, 'store'])
@@ -119,12 +121,6 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
         ->group(function () {
             Route::get('/', [CiberseguridadController::class, 'index'])->name('index');
         });
-});
-
-Route::prefix('comercial')->name('comercial.')->group(function () {
-    Route::get('clientes', [ClientesController::class, 'index'])->name('clientes.index');
-    Route::get('clientes/exportar', [ClientesController::class, 'exportar'])->name('clientes.exportar');
-    // ...
 });
 
 require __DIR__.'/settings.php';

@@ -103,13 +103,13 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('comercial.clientes.index') }}" class="nav-link">
+                        <a href="{{ route('comercial.cotizaciones.index') }}" class="nav-link">
                             <svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg>
                             <span>Clientes</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('comercial.clientes.index') }}" class="nav-link">
+                        <a href="{{ route('comercial.oportunidades.index') }}" class="nav-link">
                             <svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>
                             <span>Cotizaciones</span>
                         </a>
@@ -189,7 +189,7 @@
                     >
                 </label>
 
-                <a href="{{ route('comercial.clientes.index') }}" class="btn-primary">
+                <a href="{{ route('comercial.clientes.create') }}" class="btn-primary">
                     <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
                     <span>Nuevo registro</span>
                 </a>

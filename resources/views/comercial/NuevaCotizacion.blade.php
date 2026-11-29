@@ -1,233 +1,157 @@
 <!DOCTYPE html>
 <html lang="es">
-	<head>
-		<meta charset="UTF-8">
-			<meta name="viewport"
-			      content="width=device-width, initial-scale=1.0">
-				<title>NESS SOFT - Nueva cotización</title>
-				<link rel="stylesheet"
-				      href="../css/styles.css">
-					<link rel="stylesheet"
-					      href="../css/nueva_cotizacion.css">
-						<script src="https://unpkg.com/lucide@latest"/>
-					</head>
-					<body>
-						<aside class="sidebar">
-							<div>
-								<div class="brand-container">
-									<img src="../img/NESSlogoopti.png"
-									     alt="NESS SOFT"
-									     class="brand-logo-img"/>
-									<div class="user-card">
-										<div class="user-avatar">
-											<i data-lucide="user"/>
-										</div>
-										<div class="user-info">
-											<div class="name">Administrador <span class="role-badge">CEO</span>
-											</div>
-											<div class="user-status">
-												<span class="status-dot"/> En línea</div>
-										</div>
-									</div>
-									<div class="nav-section-title">Navegación</div>
-									<ul class="nav-menu">
-										<li>
-											<a href="{{ route('dashboard') }}"
-											   class="nav-link">
-												<i data-lucide="layout-dashboard"/>
-												<span>Dashboard</span>
-											</a>
-										</li>
-										<li>
-											<a href="{{ route('comercial.clientes.index') }}"
-											   class="nav-link">
-												<i data-lucide="users"/>
-												<span>Clientes</span>
-											</a>
-										</li>
-										<li>
-											<a href="{{ route('comercial.cotizaciones.index') }}"
-											   class="nav-link active">
-												<i data-lucide="file-text"/>
-												<span>Cotizaciones</span>
-											</a>
-										</li>
-										<li>
-											<a href="{{ route('comercial.oportunidades.index') }}"
-											   class="nav-link">
-												<i data-lucide="target"/>
-												<span>Oportunidades</span>
-											</a>
-										</li>
-									</ul>
-									<div class="nav-section-title">Configuración</div>
-									<ul class="nav-menu">
-										<li>
-											<a href="Usuarios.html"
-											   class="nav-link">
-												<i data-lucide="user-cog"/>
-												<span>Usuarios y roles</span>
-											</a>
-										</li>
-										<li>
-											<a href="Usuarios.html"
-											   class="nav-link">
-												<i data-lucide="shield-check"/>
-												<span>Seguridad y Permisos</span>
-											</a>
-										</li>
-									</ul>
-								</div>
-								<div class="sidebar-footer">
-									<i data-lucide="shield"
-									   style="color:#60a5fa;"/>
-									<div>
-										<h4>NESS SOFT</h4>
-										<p>v1.0 Producción</p>
-									</div>
-								</div>
-							</aside>
-							<main class="main-wrapper quote-form-workspace">
-								<header class="top-header">
-									<div class="header-title">
-										<span class="eyebrow">
-											<i data-lucide="file-plus-2"/> Gestión comercial</span>
-										<h1>Crear nueva cotización</h1>
-										<p>Construye una propuesta comercial con sus servicios, impuestos y vigencia.</p>
-									</div>
-									<a href="{{ route('comercial.cotizaciones.index') }}"
-									   class="btn-secondary">
-										<i data-lucide="arrow-left"/> Volver a cotizaciones</a>
-								</header>
-								<div id="quote-alert"
-								     class="quotes-alert"
-								     role="status"
-								     aria-live="polite"/>
-								<form id="form-nueva-cotizacion" method="POST" action="{{ route('comercial.cotizaciones.store') }}" data-productos="{{ $productos->toJson() }}">
-									@csrf
-									<section class="form-card quote-form-card">
-										<div class="form-card-header">
-											<div class="form-card-icon">
-												<i data-lucide="file-signature"/>
-											</div>
-											<div>
-												<h2>Datos de la propuesta</h2>
-												<p>Completa la cabecera y agrega al menos un servicio.</p>
-											</div>
-										</div>
-										<div class="quote-form-grid">
-											<div class="form-group">
-												<label for="cot-consecutivo">Consecutivo</label>
-												<input id="cot-consecutivo"
-												       class="form-control"
-												       readonly><
-												       div><div
-												       class="form-group">
-													<label for="cot-cliente">Cliente *</label>
-													<select id="cot-cliente"
-													        class="form-control"
-													        name="id_cliente"
-													        required><option
-													        value="">Seleccione un cliente...</option>
-													@foreach ($clientes as $cliente)
-														<option value="{{ $cliente->id_cliente }}" @selected((string) old('id_cliente') === (string) $cliente->id_cliente)>
-															{{ $cliente->razon_social ?: trim($cliente->nombres.' '.$cliente->apellidos) }}
-														</option>
-													@endforeach
-												</select>
-											</div>
-											<div class="form-group">
-												<label for="cot-vendedor">Vendedor *</label>
-												<select id="cot-vendedor"
-												        class="form-control"
-													        name="id_vendedor"
-												        required><option
-													        value="">Seleccione un vendedor...</option>
-													@foreach ($vendedores as $vendedor)
-														<option value="{{ $vendedor->id_usuario }}" @selected((string) old('id_vendedor') === (string) $vendedor->id_usuario)>
-															{{ $vendedor->nombres }}
-														</option>
-													@endforeach
-											</select>
-										</div>
-										<div class="form-group">
-											<label for="cot-fecha-emision">Fecha de emisión *</label>
-											<input type="date"
-											       id="cot-fecha-emision"
-											       class="form-control"
-											       name="fecha_emision"
-											       value="{{ old('fecha_emision', now()->toDateString()) }}"
-											       required><
-											       div><div
-											       class="form-group">
-												<label for="cot-fecha-vencimiento">Fecha de vencimiento *</label>
-												<input type="date"
-												       id="cot-fecha-vencimiento"
-												       class="form-control"
-													       name="fecha_vencimiento"
-													       value="{{ old('fecha_vencimiento') }}"
-												       required><
-												       div><div
-												       class="form-group">
-													<label for="cot-iva-percent">IVA</label>
-													<select id="cot-iva-percent"
-													        class="form-control"
-													        name="porcentaje_impuesto">
-														<option value="19">19% General</option>
-														<option value="5">5% Reducido</option>
-														<option value="0">0% Exento</option>
-													</select>
-												</div>
-											</div>
-											<div class="items-header">
-												<div>
-													<h2>Servicios cotizados</h2>
-													<p>Agrega cantidades y precios para calcular el total.</p>
-												</div>
-												<button type="button"
-												        class="btn-secondary"
-												        id="btn-agregar-item">
-													<i data-lucide="plus"/> Agregar ítem</button>
-											</div>
-											<div class="items-table-wrap">
-												<table class="ness-table">
-													<thead>
-														<tr>
-															<th>Descripción</th>
-															<th>Cantidad</th>
-															<th>Precio unitario</th>
-															<th>Subtotal</th>
-															<th/>
-														</tr>
-													</thead>
-													<tbody id="tabla-items-body"/>
-												</table>
-											</div>
-											<div class="totals-box">
-												<div>
-													<span>Subtotal</span>
-													<strong id="txt-subtotal">$ 0</strong>
-												</div>
-												<div>
-													<span>IVA (<b id="txt-iva-percent">19</b>%)</span>
-													<strong id="txt-iva">$ 0</strong>
-												</div>
-												<div class="grand-total">
-													<span>Total</span>
-													<strong id="txt-total">$ 0</strong>
-												</div>
-											</div>
-											<div class="form-actions">
-												<a href="{{ route('comercial.cotizaciones.index') }}"
-												   class="btn-secondary">Cancelar</a>
-												<button type="submit"
-												        class="btn-primary">
-													<i data-lucide="save"/> Guardar cotización</button>
-											</div>
-										</section>
-									</form>
-								</main>
-								<script src="../js/nueva_cotizacion.js"/>
-								<script>lucide.createIcons();</script>
-							</body>
-						</html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NESS SOFT - Nueva cotización</title>
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+</head>
+<body class="clients-page">
+    @include('partials.commercial-sidebar', ['activePage' => 'cotizaciones'])
+
+    <main class="main-wrapper client-create-page">
+        <header class="top-header client-create-header">
+            <div class="header-title">
+                <span class="eyebrow">Gestión comercial</span>
+                <h1>Crear nueva cotización</h1>
+                <p>Construye una propuesta comercial con sus servicios, impuestos y vigencia.</p>
+            </div>
+            <a href="{{ route('comercial.cotizaciones.index') }}" class="btn-reset">Volver a cotizaciones</a>
+        </header>
+
+        @if ($errors->any())
+            <div class="clientes-alert error" role="alert">
+                <strong>Revisa los datos:</strong>
+                <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+            </div>
+        @endif
+
+        <form id="form-nueva-cotizacion" class="client-form-card" method="POST" action="{{ route('comercial.cotizaciones.store') }}">
+            @csrf
+            <div class="client-form-grid">
+                <div class="client-form-field">
+                    <label for="id_cliente">Cliente *</label>
+                    <select id="id_cliente" name="id_cliente" class="client-form-control" required>
+                        <option value="">Seleccione un cliente</option>
+                        @foreach ($clientes as $cliente)
+                            <option value="{{ $cliente->id_cliente }}" @selected((string) old('id_cliente') === (string) $cliente->id_cliente)>
+                                {{ $cliente->razon_social ?: trim(($cliente->nombres ?? '').' '.($cliente->apellidos ?? '')) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="client-form-field">
+                    <label for="id_vendedor">Vendedor *</label>
+                    <select id="id_vendedor" name="id_vendedor" class="client-form-control" required>
+                        <option value="">Seleccione un vendedor</option>
+                        @foreach ($vendedores as $vendedor)
+                            <option value="{{ $vendedor->id_usuario }}" @selected((string) old('id_vendedor') === (string) $vendedor->id_usuario)>
+                                {{ $vendedor->nombres }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="client-form-field">
+                    <label for="fecha_emision">Fecha de emisión *</label>
+                    <input id="fecha_emision" name="fecha_emision" type="date" class="client-form-control" value="{{ old('fecha_emision', now()->toDateString()) }}" required>
+                </div>
+                <div class="client-form-field">
+                    <label for="fecha_vencimiento">Fecha de vencimiento *</label>
+                    <input id="fecha_vencimiento" name="fecha_vencimiento" type="date" class="client-form-control" value="{{ old('fecha_vencimiento') }}" required>
+                </div>
+                <div class="client-form-field">
+                    <label for="porcentaje_impuesto">IVA *</label>
+                    <select id="porcentaje_impuesto" name="porcentaje_impuesto" class="client-form-control" required>
+                        @foreach ([19 => '19% General', 5 => '5% Reducido', 0 => '0% Exento'] as $valor => $texto)
+                            <option value="{{ $valor }}" @selected((string) old('porcentaje_impuesto', 19) === (string) $valor)>{{ $texto }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="client-form-field">
+                    <label for="condiciones_pago">Condiciones de pago</label>
+                    <input id="condiciones_pago" name="condiciones_pago" type="text" maxlength="20" class="client-form-control" value="{{ old('condiciones_pago') }}" placeholder="Ej. 30 días">
+                </div>
+                <div class="client-form-field client-form-field-full">
+                    <label for="observaciones">Observaciones</label>
+                    <textarea id="observaciones" name="observaciones" maxlength="255" class="client-form-control" rows="3">{{ old('observaciones') }}</textarea>
+                </div>
+            </div>
+
+            <div class="items-header">
+                <div><h2>Servicios cotizados</h2><p>Agrega al menos un servicio.</p></div>
+                <button type="button" class="btn-reset" id="btn-agregar-item">Agregar ítem</button>
+            </div>
+            <div id="items-container"></div>
+
+            <div class="totals-box">
+                <div><span>Subtotal</span><strong id="txt-subtotal">$ 0</strong></div>
+                <div><span>IVA</span><strong id="txt-iva">$ 0</strong></div>
+                <div class="grand-total"><span>Total</span><strong id="txt-total">$ 0</strong></div>
+            </div>
+
+            <div class="client-form-actions">
+                <a href="{{ route('comercial.cotizaciones.index') }}" class="btn-reset">Cancelar</a>
+                <button type="submit" class="btn-primary">Guardar cotización</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        const productos = @json($productos);
+        const contenedor = document.getElementById('items-container');
+        let itemIndex = 0;
+
+        function formatear(valor) {
+            return '$ ' + Number(valor || 0).toLocaleString('es-CO');
+        }
+
+        function recalcular() {
+            let subtotal = 0;
+            document.querySelectorAll('.quote-item').forEach((fila) => {
+                const producto = fila.querySelector('[name$="[id_producto]"]');
+                const cantidad = Number(fila.querySelector('[name$="[cantidad]"]')?.value || 0);
+                const precio = Number(fila.querySelector('[name$="[precio_unitario]"]')?.value || 0);
+                const descuento = Number(fila.querySelector('[name$="[porcentaje_descuento]"]')?.value || 0);
+                const base = cantidad * precio;
+                subtotal += base - (base * descuento / 100);
+                fila.querySelector('.linea-subtotal').textContent = formatear(base - (base * descuento / 100));
+            });
+            const iva = subtotal * (Number(document.getElementById('porcentaje_impuesto').value) / 100);
+            document.getElementById('txt-subtotal').textContent = formatear(subtotal);
+            document.getElementById('txt-iva').textContent = formatear(iva);
+            document.getElementById('txt-total').textContent = formatear(subtotal + iva);
+        }
+
+        function agregarItem() {
+            const index = itemIndex++;
+            const fila = document.createElement('div');
+            fila.className = 'quote-item';
+            fila.innerHTML = `
+                <select name="items[${index}][id_producto]" class="client-form-control" required>
+                    <option value="">Seleccione un producto</option>
+                    ${productos.map((producto) => `<option value="${producto.id_producto}" data-precio="${producto.precio_base}">${producto.nombre}</option>`).join('')}
+                </select>
+                <input name="items[${index}][cantidad]" type="number" min="0.01" step="0.01" value="1" class="client-form-control" required>
+                <input name="items[${index}][precio_unitario]" type="number" min="0" step="0.01" value="0" class="client-form-control" required>
+                <input name="items[${index}][porcentaje_descuento]" type="number" min="0" max="100" step="0.01" value="0" class="client-form-control">
+                <strong class="linea-subtotal">$ 0</strong>
+                <button type="button" class="btn-reset remover-item">Eliminar</button>`;
+            contenedor.appendChild(fila);
+            fila.querySelector('[name$="[id_producto]"]').addEventListener('change', (event) => {
+                const precio = event.target.selectedOptions[0]?.dataset.precio || 0;
+                fila.querySelector('[name$="[precio_unitario]"]').value = precio;
+                recalcular();
+            });
+            fila.querySelectorAll('input').forEach((input) => input.addEventListener('input', recalcular));
+            fila.querySelector('.remover-item').addEventListener('click', () => {
+                fila.remove();
+                recalcular();
+            });
+        }
+
+        document.getElementById('btn-agregar-item').addEventListener('click', agregarItem);
+        document.getElementById('porcentaje_impuesto').addEventListener('change', recalcular);
+        agregarItem();
+    </script>
+</body>
+</html>
