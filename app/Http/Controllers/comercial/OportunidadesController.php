@@ -3,16 +3,35 @@
 namespace App\Http\Controllers\comercial;
 
 use App\Enums\Comercial\EtapaOportunidad;
+use App\Exports\Comercial\OportunidadesExport;
 use App\Http\Controllers\Controller;
+use App\Models\Comercial\Clientes;
 use App\Models\Comercial\Oportunidades;
+use App\Models\Seguridad\Usuario;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class OportunidadesController extends Controller
 {
+    public function create(): View
+    {
+        $clientes = Clientes::query()
+            ->orderBy('id_cliente')
+            ->get(['id_cliente', 'nombres', 'apellidos', 'razon_social']);
+        $vendedores = Usuario::query()
+            ->where('estado', 'ACTIVO')
+            ->orderBy('nombres')
+            ->get(['id_usuario', 'nombres']);
+
+        return view('comercial.NuevaOportunidad', compact('clientes', 'vendedores'));
+    }
+
     public function index(): View
     {
         $etapas = Oportunidades::query()
@@ -32,12 +51,18 @@ class OportunidadesController extends Controller
             $etapas,
         );
 
-        $oportunidades = Oportunidades::query()
-            ->with(['cliente', 'vendedor'])
-            ->orderByDesc('fecha_creacion')
+        $oportunidades = $this->consultaOrdenada()
             ->paginate(15);
 
         return view('comercial.Oportunidad', compact('oportunidades', 'resumen'));
+    }
+
+    public function exportar(): BinaryFileResponse
+    {
+        return Excel::download(
+            new OportunidadesExport($this->consultaOrdenada()),
+            'oportunidades_'.now()->format('Ymd_His').'.xlsx',
+        );
     }
 
     public function store(Request $request): RedirectResponse
@@ -82,5 +107,12 @@ class OportunidadesController extends Controller
         return redirect()
             ->route('comercial.oportunidades.index')
             ->with('status', 'Oportunidad registrada correctamente.');
+    }
+
+    private function consultaOrdenada(): Builder
+    {
+        return Oportunidades::query()
+            ->with(['cliente', 'vendedor'])
+            ->orderByDesc('fecha_creacion');
     }
 }

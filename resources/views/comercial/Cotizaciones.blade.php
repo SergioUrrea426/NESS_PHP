@@ -20,14 +20,26 @@
                 <h1>Cotizaciones y propuestas</h1>
                 <p>Controla ofertas, valores cotizados y oportunidades de cierre.</p>
             </div>
-            <a href="{{ route('comercial.cotizaciones.create') }}" class="btn-primary">
-                <i data-lucide="file-plus-2"></i>
-                Nueva cotización
-            </a>
+            <div class="header-controls">
+                <a href="{{ route('comercial.cotizaciones.exportar', request()->query()) }}" class="btn-reset">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>
+                    Exportar Excel
+                </a>
+                <a href="{{ route('comercial.cotizaciones.create') }}" class="btn-primary">
+                    <i data-lucide="file-plus-2"></i>
+                    Nueva cotización
+                </a>
+            </div>
         </header>
 
         @if (session('status'))
             <div class="quotes-alert success" role="status">{{ session('status') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="clientes-alert error" role="alert">
+                <strong>No se pudo actualizar la cotización:</strong>
+                <ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+            </div>
         @endif
 
         <section class="quote-summary-grid" aria-label="Resumen de cotizaciones">
@@ -42,8 +54,8 @@
                 <i data-lucide="badge-check"></i>
             </article>
             <article class="quote-summary-card">
-                <span>Enviadas</span>
-                <strong>—</strong>
+                <span>Facturadas</span>
+                <strong>{{ number_format((int) ($facturadas ?? 0), 0, ',', '.') }}</strong>
                 <i data-lucide="send"></i>
             </article>
             <article class="quote-summary-card">
@@ -87,7 +99,7 @@
                     <h2>Propuestas comerciales</h2>
                     <p>{{ $cotizaciones->total() }} cotización(es) registrada(s)</p>
                 </div>
-                <span class="data-source">PostgreSQL</span>
+                <span class="data-source"></span>
             </div>
             <div class="table-scroll">
                 <table class="ness-table">
@@ -112,7 +124,7 @@
                                     : 'Sin cliente';
 
                                 $estado = match ($cotizacion->estado->value) {
-                                    'CONFIRMADA' => ['Aprobada', 'quote-approved'],
+                                    'CONFIRMADA' => ['Confirmada', 'quote-approved'],
                                     'FACTURADA' => ['Facturada', 'quote-sent'],
                                     'ANULADA' => ['Anulada', 'quote-rejected'],
                                     default => ['Cotización', 'quote-draft'],
@@ -126,7 +138,46 @@
                                 <td>{{ $cotizacion->fecha_vencimiento?->format('d/m/Y') ?? '—' }}</td>
                                 <td><strong>$ {{ number_format((float) $cotizacion->total, 0, ',', '.') }}</strong></td>
                                 <td><span class="quote-status {{ $estado[1] }}">{{ $estado[0] }}</span></td>
-                                <td>—</td>
+                                <td>
+                                    <div class="quote-actions">
+                                        @if ($cotizacion->estado === \App\Enums\Comercial\EstadoVenta::Cotizacion)
+                                            <form method="POST" action="{{ route('comercial.cotizaciones.estado', $cotizacion) }}">
+                                                @csrf
+                                                <input type="hidden" name="estado" value="CONFIRMADA">
+                                                <button type="submit" class="btn-primary">Confirmar</button>
+                                            </form>
+                                            <form method="POST" action="{{ route('comercial.cotizaciones.estado', $cotizacion) }}">
+                                                @csrf
+                                                <input type="hidden" name="estado" value="ANULADA">
+                                                <button type="submit" class="btn-reset">Anular</button>
+                                            </form>
+                                        @elseif ($cotizacion->estado === \App\Enums\Comercial\EstadoVenta::Confirmada)
+                                            <details class="quote-invoice-details">
+                                                <summary class="btn-reset">Facturar</summary>
+                                                <form method="POST" action="{{ route('comercial.cotizaciones.estado', $cotizacion) }}" class="quote-invoice-form">
+                                                    @csrf
+                                                    <input type="hidden" name="estado" value="FACTURADA">
+                                                    <label for="prefijo-{{ $cotizacion->id_venta }}">Prefijo</label>
+                                                    <input id="prefijo-{{ $cotizacion->id_venta }}" name="prefijo" type="text" maxlength="10" class="client-form-control" value="{{ old('prefijo') }}">
+                                                    <label for="numero-factura-{{ $cotizacion->id_venta }}">Número de factura *</label>
+                                                    <input id="numero-factura-{{ $cotizacion->id_venta }}" name="numero_factura" type="number" min="1" step="1" class="client-form-control" value="{{ old('numero_factura') }}" required>
+                                                    <label for="fecha-factura-{{ $cotizacion->id_venta }}">Fecha de factura *</label>
+                                                    <input id="fecha-factura-{{ $cotizacion->id_venta }}" name="fecha_factura" type="date" class="client-form-control" value="{{ old('fecha_factura', now()->toDateString()) }}" required>
+                                                    <label for="cufe-{{ $cotizacion->id_venta }}">CUFE</label>
+                                                    <input id="cufe-{{ $cotizacion->id_venta }}" name="cufe" type="text" maxlength="100" class="client-form-control" value="{{ old('cufe') }}">
+                                                    <button type="submit" class="btn-primary">Confirmar factura</button>
+                                                </form>
+                                            </details>
+                                            <form method="POST" action="{{ route('comercial.cotizaciones.estado', $cotizacion) }}">
+                                                @csrf
+                                                <input type="hidden" name="estado" value="ANULADA">
+                                                <button type="submit" class="btn-reset">Anular</button>
+                                            </form>
+                                        @else
+                                            <span>—</span>
+                                        @endif
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>

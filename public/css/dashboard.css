@@ -793,6 +793,10 @@
     min-width: 0;
 }
 
+.client-form-field[hidden] {
+    display: none;
+}
+
 .client-form-field-full {
     grid-column: 1 / -1;
 }
@@ -1076,6 +1080,51 @@
     color: #b91c1c;
     background: #fef2f2;
     border: 1px solid #fecaca;
+}
+
+.quote-actions {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.quote-actions form {
+    margin: 0;
+}
+
+.quote-invoice-details {
+    position: relative;
+}
+
+.quote-invoice-details > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.quote-invoice-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.quote-invoice-form {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 5;
+    display: grid;
+    gap: 8px;
+    width: min(280px, 80vw);
+    padding: 16px;
+    border: 1px solid #d8e4ef;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgb(15 23 42 / 18%);
+}
+
+.quote-invoice-form label {
+    color: #30465d;
+    font-size: 0.75rem;
+    font-weight: 700;
 }
 
 .empty-state {

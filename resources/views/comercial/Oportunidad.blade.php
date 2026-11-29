@@ -22,7 +22,11 @@
                 <p>Seguimiento de negocios en negociación</p>
             </div>
             <div class="header-controls">
-                <button class="btn-primary" type="button" id="btn-nueva-oportunidad"><i data-lucide="plus"></i> Nueva oportunidad</button>
+                <a href="{{ route('comercial.oportunidades.exportar') }}" class="btn-reset">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>
+                    Exportar Excel
+                </a>
+                <a href="{{ route('comercial.oportunidades.create') }}" class="btn-primary" id="btn-nueva-oportunidad"><i data-lucide="plus"></i> Nueva oportunidad</a>
             </div>
         </header>
 
@@ -57,7 +61,7 @@
                     <h2>Oportunidades comerciales</h2>
                     <p>{{ $oportunidades->total() }} oportunidad(es) registrada(s)</p>
                 </div>
-                <span class="data-source">PostgreSQL</span>
+                <span class="data-source"></span>
             </div>
             <div class="table-scroll">
                 <table class="ness-table">

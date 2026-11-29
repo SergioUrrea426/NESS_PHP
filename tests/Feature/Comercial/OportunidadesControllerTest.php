@@ -1,11 +1,13 @@
 <?php
 
+use App\Exports\Comercial\OportunidadesExport;
 use App\Http\Middleware\SetPostgresSessionContext;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Maatwebsite\Excel\Facades\Excel;
 
 function prepararTablasOportunidadesControllerTest(): void
 {
@@ -53,6 +55,45 @@ function prepararTablasOportunidadesControllerTest(): void
         $table->timestamp('fecha_actualizacion')->nullable();
     });
 }
+
+test('renders the opportunity form and links the new opportunity button to it', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    prepararTablasOportunidadesControllerTest();
+
+    DB::table('seguridad.usuarios')->insert([
+        'id_usuario' => 1,
+        'nombres' => 'Vendedor Uno',
+        'estado' => 'ACTIVO',
+    ]);
+    DB::table('comercial.clientes')->insert([
+        'id_cliente' => 1,
+        'nombres' => 'Ada',
+        'apellidos' => 'Lovelace',
+    ]);
+
+    $this->withoutMiddleware([
+        Authenticate::class,
+        EnsureEmailIsVerified::class,
+        SetPostgresSessionContext::class,
+    ]);
+
+    $this->get(route('comercial.oportunidades.create'))
+        ->assertOk()
+        ->assertSee('Crear nueva oportunidad')
+        ->assertSee('name="valor_estimado"', false)
+        ->assertSee('name="etapa"', false)
+        ->assertSee('name="id_cliente"', false)
+        ->assertDontSee('name="porcentaje_impuesto"', false)
+        ->assertDontSee('name="items[', false);
+
+    $this->get(route('comercial.oportunidades.index'))
+        ->assertOk()
+        ->assertSee(route('comercial.oportunidades.exportar'), false)
+        ->assertSee(
+            '<a href="'.route('comercial.oportunidades.create').'" class="btn-primary" id="btn-nueva-oportunidad">',
+            false,
+        );
+});
 
 test('stores an opportunity and updates the stage summary', function () {
     config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
@@ -131,4 +172,54 @@ test('requires a closing date and loss reason for a lost opportunity', function 
         ->assertSessionHasErrors(['fecha_cierre', 'motivo_perdida']);
 
     $this->assertDatabaseCount('comercial.oportunidades', 0);
+});
+
+test('exports opportunities with their customer and salesperson data', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    prepararTablasOportunidadesControllerTest();
+
+    DB::table('seguridad.usuarios')->insert([
+        'id_usuario' => 1,
+        'nombres' => 'Vendedor Uno',
+        'estado' => 'ACTIVO',
+    ]);
+    DB::table('comercial.clientes')->insert([
+        'id_cliente' => 1,
+        'nombres' => 'Ada',
+        'apellidos' => 'Lovelace',
+    ]);
+    DB::table('comercial.oportunidades')->insert([
+        'id_oportunidad' => 1,
+        'id_cliente' => 1,
+        'id_vendedor' => 1,
+        'etapa' => 'PROSPECCION',
+        'origen' => 'REFERIDO',
+        'valor_estimado' => 250000,
+        'fecha_creacion' => now(),
+        'observaciones' => 'Seguimiento inicial',
+    ]);
+
+    $this->withoutMiddleware([
+        Authenticate::class,
+        EnsureEmailIsVerified::class,
+        SetPostgresSessionContext::class,
+    ]);
+    Excel::fake();
+
+    $nombreArchivo = 'oportunidades_'.now()->format('Ymd_His').'.xlsx';
+
+    $this->get(route('comercial.oportunidades.exportar'))
+        ->assertOk();
+
+    Excel::assertDownloaded($nombreArchivo, function (OportunidadesExport $export): bool {
+        $oportunidades = $export->query()->get();
+        $fila = $export->map($oportunidades->first());
+
+        expect($oportunidades)->toHaveCount(1)
+            ->and($fila[1])->toBe('Ada Lovelace')
+            ->and($fila[2])->toBe('Vendedor Uno')
+            ->and($fila[3])->toBe('Prospección');
+
+        return true;
+    });
 });

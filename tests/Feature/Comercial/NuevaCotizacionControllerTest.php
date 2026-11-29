@@ -1,11 +1,13 @@
 <?php
 
+use App\Exports\Comercial\CotizacionesExport;
 use App\Http\Middleware\SetPostgresSessionContext;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Maatwebsite\Excel\Facades\Excel;
 
 function prepararTablasNuevaCotizacionControllerTest(): void
 {
@@ -60,6 +62,7 @@ function prepararTablasNuevaCotizacionControllerTest(): void
         $table->unsignedInteger('id_vendedor');
         $table->string('estado');
         $table->timestamp('fecha_creacion')->nullable();
+        $table->timestamp('fecha_confirmacion')->nullable();
         $table->timestamp('fecha_vencimiento')->nullable();
         $table->string('condiciones_pago', 20)->nullable();
         $table->decimal('subtotal', 15, 2);
@@ -199,4 +202,177 @@ test('rejects a quotation without catalog items', function () {
 
     $this->assertDatabaseCount('comercial.ventas', 0);
     $this->assertDatabaseCount('comercial.detalle_venta', 0);
+});
+
+test('moves a quotation through confirmation and invoicing', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    prepararTablasNuevaCotizacionControllerTest();
+    insertarDatosCotizacionControllerTest();
+    DB::table('comercial.ventas')->insert([
+        'id_venta' => 1,
+        'id_cliente' => 1,
+        'id_vendedor' => 1,
+        'estado' => 'COTIZACION',
+        'fecha_creacion' => now(),
+        'subtotal' => 100,
+        'descuento_total' => 0,
+        'impuesto_total' => 19,
+        'total' => 119,
+    ]);
+
+    $this->withoutMiddleware([
+        Authenticate::class,
+        EnsureEmailIsVerified::class,
+        SetPostgresSessionContext::class,
+    ]);
+
+    $this->from(route('comercial.cotizaciones.index'))
+        ->post(route('comercial.cotizaciones.estado', 1), [
+            'estado' => 'CONFIRMADA',
+        ])
+        ->assertRedirect(route('comercial.cotizaciones.index'))
+        ->assertSessionHas('status', 'Estado de la cotización actualizado correctamente.');
+
+    $this->assertDatabaseHas('comercial.ventas', [
+        'id_venta' => 1,
+        'estado' => 'CONFIRMADA',
+    ]);
+    expect(DB::table('comercial.ventas')->where('id_venta', 1)->value('fecha_confirmacion'))
+        ->not->toBeNull();
+
+    $this->get(route('comercial.cotizaciones.index'))
+        ->assertOk()
+        ->assertSee('Facturar')
+        ->assertSee('Confirmar factura')
+        ->assertSee('Anular');
+
+    $this->from(route('comercial.cotizaciones.index'))
+        ->post(route('comercial.cotizaciones.estado', 1), [
+            'estado' => 'FACTURADA',
+        ])
+        ->assertRedirect(route('comercial.cotizaciones.index'))
+        ->assertSessionHasErrors(['numero_factura', 'fecha_factura']);
+
+    $this->assertDatabaseHas('comercial.ventas', [
+        'id_venta' => 1,
+        'estado' => 'CONFIRMADA',
+    ]);
+
+    $this->from(route('comercial.cotizaciones.index'))
+        ->post(route('comercial.cotizaciones.estado', 1), [
+            'estado' => 'FACTURADA',
+            'prefijo' => 'FAC',
+            'numero_factura' => 1001,
+            'fecha_factura' => now()->toDateString(),
+            'cufe' => 'CUFE-001',
+        ])
+        ->assertRedirect(route('comercial.cotizaciones.index'))
+        ->assertSessionHas('status', 'Estado de la cotización actualizado correctamente.');
+
+    $this->assertDatabaseHas('comercial.ventas', [
+        'id_venta' => 1,
+        'estado' => 'FACTURADA',
+        'prefijo' => 'FAC',
+        'numero_factura' => 1001,
+        'cufe' => 'CUFE-001',
+    ]);
+
+    $this->get(route('comercial.cotizaciones.index'))
+        ->assertOk()
+        ->assertSee('Facturada')
+        ->assertSee('Facturadas');
+});
+
+test('does not allow a quotation to skip the confirmation stage', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    prepararTablasNuevaCotizacionControllerTest();
+    insertarDatosCotizacionControllerTest();
+    DB::table('comercial.ventas')->insert([
+        'id_venta' => 1,
+        'id_cliente' => 1,
+        'id_vendedor' => 1,
+        'estado' => 'COTIZACION',
+        'fecha_creacion' => now(),
+        'subtotal' => 100,
+        'descuento_total' => 0,
+        'impuesto_total' => 19,
+        'total' => 119,
+    ]);
+
+    $this->withoutMiddleware([
+        Authenticate::class,
+        EnsureEmailIsVerified::class,
+        SetPostgresSessionContext::class,
+    ]);
+
+    $this->from(route('comercial.cotizaciones.index'))
+        ->post(route('comercial.cotizaciones.estado', 1), [
+            'estado' => 'FACTURADA',
+            'prefijo' => 'FAC',
+            'numero_factura' => 1001,
+            'fecha_factura' => now()->toDateString(),
+        ])
+        ->assertRedirect(route('comercial.cotizaciones.index'))
+        ->assertSessionHasErrors('estado');
+
+    $this->assertDatabaseHas('comercial.ventas', [
+        'id_venta' => 1,
+        'estado' => 'COTIZACION',
+    ]);
+});
+
+test('exports quotations with the selected filters', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    prepararTablasNuevaCotizacionControllerTest();
+    insertarDatosCotizacionControllerTest();
+    DB::table('comercial.ventas')->insert([
+        [
+            'id_venta' => 1,
+            'id_cliente' => 1,
+            'id_vendedor' => 1,
+            'estado' => 'COTIZACION',
+            'fecha_creacion' => now(),
+            'subtotal' => 100,
+            'descuento_total' => 0,
+            'impuesto_total' => 19,
+            'total' => 119,
+        ],
+        [
+            'id_venta' => 2,
+            'id_cliente' => 1,
+            'id_vendedor' => 1,
+            'estado' => 'CONFIRMADA',
+            'fecha_creacion' => now(),
+            'subtotal' => 200,
+            'descuento_total' => 0,
+            'impuesto_total' => 38,
+            'total' => 238,
+        ],
+    ]);
+
+    $this->withoutMiddleware([
+        Authenticate::class,
+        EnsureEmailIsVerified::class,
+        SetPostgresSessionContext::class,
+    ]);
+    Excel::fake();
+
+    $nombreArchivo = 'cotizaciones_'.now()->format('Ymd_His').'.xlsx';
+
+    $this->get(route('comercial.cotizaciones.exportar', ['estado' => 'CONFIRMADA']))
+        ->assertOk();
+
+    Excel::assertDownloaded($nombreArchivo, function (CotizacionesExport $export): bool {
+        $cotizaciones = $export->query()->get();
+
+        expect($cotizaciones)->toHaveCount(1)
+            ->and($cotizaciones->first()->id_venta)->toBe(2)
+            ->and($export->map($cotizaciones->first())[3])->toBe('Confirmada');
+
+        return true;
+    });
+
+    $this->get(route('comercial.cotizaciones.index', ['estado' => 'CONFIRMADA']))
+        ->assertOk()
+        ->assertSee(route('comercial.cotizaciones.exportar', ['estado' => 'CONFIRMADA']), false);
 });

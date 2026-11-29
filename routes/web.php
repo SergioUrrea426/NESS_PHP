@@ -4,6 +4,7 @@ use App\Http\Controllers\comercial\ClientesController;
 use App\Http\Controllers\comercial\CotizacionesController;
 use App\Http\Controllers\comercial\NuevaCotizacionController;
 use App\Http\Controllers\comercial\OportunidadesController;
+use App\Http\Controllers\comercial\ProductosController;
 use App\Http\Controllers\Seguridad\AuthController;
 use App\Http\Controllers\Seguridad\CiberseguridadController;
 use App\Http\Controllers\Seguridad\RegistroController;
@@ -92,14 +93,30 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
         ->name('comercial.clientes.index');
     Route::get('/comercial/clientes/exportar', [ClientesController::class, 'exportar'])
         ->name('comercial.clientes.exportar');
+    Route::get('/comercial/oportunidades/exportar', [OportunidadesController::class, 'exportar'])
+        ->name('comercial.oportunidades.exportar');
     Route::get('/comercial/oportunidades', [OportunidadesController::class, 'index'])
         ->name('comercial.oportunidades.index');
+    Route::get('/comercial/oportunidades/crear', [OportunidadesController::class, 'create'])
+        ->name('comercial.oportunidades.create');
     Route::post('/comercial/oportunidades', [OportunidadesController::class, 'store'])
         ->name('comercial.oportunidades.store');
+    Route::get('/comercial/productos', [ProductosController::class, 'index'])
+        ->name('comercial.productos.index');
+    Route::get('/comercial/productos/crear', [ProductosController::class, 'create'])
+        ->name('comercial.productos.create');
+    Route::post('/comercial/productos', [ProductosController::class, 'store'])
+        ->name('comercial.productos.store');
+    Route::get('/comercial/productos/exportar', [ProductosController::class, 'exportar'])
+        ->name('comercial.productos.exportar');
     Route::get('/comercial/cotizaciones', [CotizacionesController::class, 'index'])
         ->name('comercial.cotizaciones.index');
+    Route::get('/comercial/cotizaciones/exportar', [CotizacionesController::class, 'exportar'])
+        ->name('comercial.cotizaciones.exportar');
     Route::get('/comercial/cotizaciones/crear', [NuevaCotizacionController::class, 'create'])
         ->name('comercial.cotizaciones.create');
+    Route::post('/comercial/cotizaciones/{venta}/estado', [CotizacionesController::class, 'cambiarEstado'])
+        ->name('comercial.cotizaciones.estado');
     Route::post('/comercial/cotizaciones', [NuevaCotizacionController::class, 'store'])
         ->name('comercial.cotizaciones.store');
 
