@@ -5,18 +5,16 @@ namespace App\Http\Controllers\comercial;
 use App\Enums\Comercial\EtapaCliente;
 use App\Http\Controllers\Controller;
 use App\Models\Comercial\Clientes;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ClientesController extends Controller
 {
     public function index(Request $request): View
     {
-        $nuevoCliente = $request ->creat();
-
-
-
-
         $filtros = $request->validate([
             'buscar' => ['nullable', 'string', 'max:120'],
             'tipo_persona' => ['nullable', 'in:NATURAL,JURIDICA'],
@@ -68,4 +66,101 @@ class ClientesController extends Controller
             'filtros',
         ));
     }
+
+    public function create(): View
+    {
+        $tiposDocumento = DB::table('seguridad.catalogos_generales')
+            ->where('tipo_catalogo', 'TIPO_DOCUMENTO')
+            ->where('estado', true)
+            ->orderBy('nombre')
+            ->get(['id_catalogo', 'codigo', 'nombre']);
+
+        $ubicaciones = DB::table('seguridad.catalogos_generales as ciudad')
+            ->leftJoin(
+                'seguridad.catalogos_generales as departamento',
+                'departamento.id_catalogo',
+                '=',
+                'ciudad.id_padre',
+            )
+            ->where('ciudad.tipo_catalogo', 'CIUDAD')
+            ->where('ciudad.estado', true)
+            ->orderBy('departamento.nombre')
+            ->orderBy('ciudad.nombre')
+            ->get([
+                'ciudad.id_catalogo',
+                'ciudad.nombre',
+                'departamento.nombre as departamento',
+            ]);
+
+        return view('comercial.clientes.create', compact('tiposDocumento', 'ubicaciones'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $connection = DB::getDefaultConnection();
+
+        $datos = $request->validate([
+            'tipo_persona' => ['required', 'in:NATURAL,JURIDICA'],
+            'id_tipo_documento' => [
+                'required',
+                'integer',
+                Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
+                    ->where('tipo_catalogo', 'TIPO_DOCUMENTO')
+                    ->where('estado', true),
+            ],
+            'numero_documento' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique($connection.'.comercial.clientes', 'numero_documento')
+                    ->where('id_tipo_documento', $request->input('id_tipo_documento')),
+            ],
+            'digito_verificacion' => ['nullable', 'string', 'size:1'],
+            'nombres' => ['nullable', 'required_if:tipo_persona,NATURAL', 'string', 'max:150'],
+            'apellidos' => ['nullable', 'required_if:tipo_persona,NATURAL', 'string', 'max:150'],
+            'razon_social' => ['nullable', 'required_if:tipo_persona,JURIDICA', 'string', 'max:200'],
+            'correo' => [
+                'required',
+                'string',
+                'email',
+                'max:150',
+                Rule::unique($connection.'.comercial.clientes', 'correo'),
+            ],
+            'telefono' => ['nullable', 'string', 'max:20'],
+            'direccion' => ['nullable', 'string', 'max:200'],
+            'id_ubicacion' => [
+                'nullable',
+                'integer',
+                Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
+                    ->where('tipo_catalogo', 'CIUDAD')
+                    ->where('estado', true),
+            ],
+            'acepta_habeas_data' => ['sometimes', 'boolean'],
+        ]);
+
+        $esPersonaNatural = $datos['tipo_persona'] === 'NATURAL';
+        $aceptaHabeasData = $request->boolean('acepta_habeas_data');
+
+        Clientes::create([
+            'tipo_persona' => $datos['tipo_persona'],
+            'id_tipo_documento' => $datos['id_tipo_documento'],
+            'numero_documento' => trim($datos['numero_documento']),
+            'digito_verificacion' => $datos['digito_verificacion'] ?? null,
+            'nombres' => $esPersonaNatural ? trim($datos['nombres']) : null,
+            'apellidos' => $esPersonaNatural ? trim($datos['apellidos']) : null,
+            'razon_social' => $esPersonaNatural ? null : trim($datos['razon_social']),
+            'correo' => mb_strtolower(trim($datos['correo'])),
+            'telefono' => isset($datos['telefono']) ? trim($datos['telefono']) : null,
+            'direccion' => isset($datos['direccion']) ? trim($datos['direccion']) : null,
+            'id_ubicacion' => $datos['id_ubicacion'] ?? null,
+            'acepta_habeas_data' => $aceptaHabeasData,
+            'fecha_aceptacion_habeas_data' => $aceptaHabeasData ? now() : null,
+            'etapa_cliente' => EtapaCliente::Prospecto,
+        ]);
+
+        return redirect()
+            ->route('comercial.clientes.index')
+            ->with('status', 'Cliente registrado correctamente.');
+    }
 }
+

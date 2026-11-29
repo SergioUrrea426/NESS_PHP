@@ -194,11 +194,15 @@
                 <h1>Directorio de clientes</h1>
                 <p>Consulta, segmenta y acompaña las cuentas registradas en NESS SOFT.</p>
             </div>
-            <button type="button" class="btn-primary">
+            <a href="{{ route('comercial.clientes.create') }}" class="btn-primary">
                 <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
                 Nuevo cliente
-            </button>
+            </a>
         </header>
+
+        @if (session('status'))
+            <div class="clientes-alert success" role="status">{{ session('status') }}</div>
+        @endif
 
         <section class="client-summary-grid" aria-label="Resumen de clientes">
             <div class="client-summary-card">

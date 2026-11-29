@@ -991,3 +991,141 @@
         grid-column: auto;
     }
 }
+
+.client-create-page {
+    width: min(100%, 1050px);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: clamp(24px, 5vw, 54px) clamp(16px, 4vw, 36px);
+}
+
+.client-create-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.client-form-card {
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid #e1eaf2;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 7px 23px rgb(30 65 100 / 5%);
+}
+
+.client-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.client-form-field {
+    display: grid;
+    align-content: start;
+    gap: 7px;
+    min-width: 0;
+}
+
+.client-form-field-full {
+    grid-column: 1 / -1;
+}
+
+.client-form-field label {
+    color: #30465d;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.client-form-field label span {
+    color: #77869a;
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+.client-form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #dce5ee;
+    border-radius: 10px;
+    outline: 0;
+    color: #263b52;
+    background: #fbfcfe;
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.client-form-control:focus {
+    border-color: #69b4e8;
+    outline: 3px solid rgb(31 139 213 / 11%);
+}
+
+.client-field-error {
+    color: #b91c1c;
+    font-size: 0.72rem;
+}
+
+.client-consent-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 21px;
+    color: #485c71;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.client-consent-field input {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    margin: 1px 0 0;
+    accent-color: #0876c1;
+}
+
+.client-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 23px;
+    margin-top: 22px;
+    border-top: 1px solid #edf1f6;
+}
+
+.clientes-alert.success {
+    border: 1px solid #b9ead1;
+    color: #176b48;
+    background: #effbf5;
+}
+
+.client-create-page .clientes-alert ul {
+    padding-left: 20px;
+    margin: 7px 0 0;
+}
+
+@media (max-width: 650px) {
+    .client-create-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .client-form-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .client-form-field-full {
+        grid-column: auto;
+    }
+
+    .client-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .client-form-actions .btn-primary,
+    .client-form-actions .btn-reset {
+        width: 100%;
+    }
+}

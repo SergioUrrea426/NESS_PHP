@@ -81,6 +81,10 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
     })->name('dashboard');
 
     // Módulo comercial
+    Route::get('/comercial/clientes/crear', [ClientesController::class, 'create'])
+        ->name('comercial.clientes.create');
+    Route::post('/comercial/clientes', [ClientesController::class, 'store'])
+        ->name('comercial.clientes.store');
     Route::get('/comercial/clientes', [ClientesController::class, 'index'])
         ->name('comercial.clientes.index');
 
