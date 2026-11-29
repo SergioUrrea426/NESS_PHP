@@ -1,0 +1,134 @@
+<?php
+
+use App\Http\Middleware\SetPostgresSessionContext;
+use Illuminate\Auth\Middleware\Authenticate;
+use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+function prepararTablasOportunidadesControllerTest(): void
+{
+    $attachedDatabaseNames = array_column(DB::select('PRAGMA database_list'), 'name');
+    if (! in_array('comercial', $attachedDatabaseNames, true)) {
+        DB::statement("ATTACH DATABASE ':memory:' AS comercial");
+    }
+    if (! in_array('seguridad', $attachedDatabaseNames, true)) {
+        DB::statement("ATTACH DATABASE ':memory:' AS seguridad");
+    }
+
+    Schema::dropIfExists('comercial.oportunidades');
+    Schema::dropIfExists('comercial.clientes');
+    Schema::dropIfExists('seguridad.usuarios');
+
+    Schema::create('seguridad.usuarios', function (Blueprint $table): void {
+        $table->increments('id_usuario');
+        $table->string('nombres');
+        $table->string('estado');
+    });
+
+    Schema::create('comercial.clientes', function (Blueprint $table): void {
+        $table->increments('id_cliente');
+        $table->string('tipo_persona')->default('NATURAL');
+        $table->string('numero_documento')->default('000');
+        $table->string('nombres')->nullable();
+        $table->string('apellidos')->nullable();
+        $table->string('razon_social')->nullable();
+        $table->string('correo')->default('cliente@example.test');
+        $table->string('etapa_cliente')->default('PROSPECTO');
+    });
+
+    Schema::create('comercial.oportunidades', function (Blueprint $table): void {
+        $table->increments('id_oportunidad');
+        $table->unsignedInteger('id_cliente');
+        $table->unsignedInteger('id_vendedor');
+        $table->string('etapa');
+        $table->string('origen', 20)->nullable();
+        $table->decimal('valor_estimado', 15, 2)->default(0);
+        $table->date('fecha_cierre_estimada')->nullable();
+        $table->date('fecha_cierre')->nullable();
+        $table->string('motivo_perdida', 150)->nullable();
+        $table->timestamp('fecha_creacion')->nullable();
+        $table->string('observaciones', 255)->nullable();
+        $table->timestamp('fecha_actualizacion')->nullable();
+    });
+}
+
+test('stores an opportunity and updates the stage summary', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    prepararTablasOportunidadesControllerTest();
+
+    DB::table('seguridad.usuarios')->insert([
+        'id_usuario' => 1,
+        'nombres' => 'Vendedor Uno',
+        'estado' => 'ACTIVO',
+    ]);
+    DB::table('comercial.clientes')->insert([
+        'id_cliente' => 1,
+        'nombres' => 'Ada',
+        'apellidos' => 'Lovelace',
+    ]);
+
+    $this->withoutMiddleware([
+        Authenticate::class,
+        EnsureEmailIsVerified::class,
+        SetPostgresSessionContext::class,
+    ]);
+
+    $this->post(route('comercial.oportunidades.store'), [
+        'id_cliente' => 1,
+        'id_vendedor' => 1,
+        'etapa' => 'PROSPECCION',
+        'origen' => 'REFERIDO',
+        'valor_estimado' => 250000,
+        'fecha_cierre_estimada' => now()->addDays(30)->toDateString(),
+    ])
+        ->assertRedirect(route('comercial.oportunidades.index'))
+        ->assertSessionHas('status', 'Oportunidad registrada correctamente.');
+
+    $this->assertDatabaseHas('comercial.oportunidades', [
+        'id_cliente' => 1,
+        'id_vendedor' => 1,
+        'etapa' => 'PROSPECCION',
+        'valor_estimado' => 250000,
+    ]);
+
+    $this->get(route('comercial.oportunidades.index'))
+        ->assertOk()
+        ->assertSee('id="kpi-prospeccion">1', false)
+        ->assertSee('id="kpi-negociacion">0', false);
+});
+
+test('requires a closing date and loss reason for a lost opportunity', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    prepararTablasOportunidadesControllerTest();
+
+    DB::table('seguridad.usuarios')->insert([
+        'id_usuario' => 1,
+        'nombres' => 'Vendedor Uno',
+        'estado' => 'ACTIVO',
+    ]);
+    DB::table('comercial.clientes')->insert([
+        'id_cliente' => 1,
+        'nombres' => 'Ada',
+        'apellidos' => 'Lovelace',
+    ]);
+
+    $this->withoutMiddleware([
+        Authenticate::class,
+        EnsureEmailIsVerified::class,
+        SetPostgresSessionContext::class,
+    ]);
+
+    $this->from(route('comercial.oportunidades.index'))
+        ->post(route('comercial.oportunidades.store'), [
+            'id_cliente' => 1,
+            'id_vendedor' => 1,
+            'etapa' => 'PERDIDA',
+            'valor_estimado' => 250000,
+        ])
+        ->assertRedirect(route('comercial.oportunidades.index'))
+        ->assertSessionHasErrors(['fecha_cierre', 'motivo_perdida']);
+
+    $this->assertDatabaseCount('comercial.oportunidades', 0);
+});

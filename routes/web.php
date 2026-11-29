@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\comercial\ClientesController;
+use App\Http\Controllers\comercial\CotizacionesController;
+use App\Http\Controllers\comercial\NuevaCotizacionController;
+use App\Http\Controllers\comercial\OportunidadesController;
 use App\Http\Controllers\Seguridad\AuthController;
 use App\Http\Controllers\Seguridad\CiberseguridadController;
 use App\Http\Controllers\Seguridad\RegistroController;
@@ -87,11 +90,21 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
         ->name('comercial.clientes.store');
     Route::get('/comercial/clientes', [ClientesController::class, 'index'])
         ->name('comercial.clientes.index');
+    Route::get('/comercial/oportunidades', [OportunidadesController::class, 'index'])
+        ->name('comercial.oportunidades.index');
+    Route::post('/comercial/oportunidades', [OportunidadesController::class, 'store'])
+        ->name('comercial.oportunidades.store');
+    Route::get('/comercial/cotizaciones', [CotizacionesController::class, 'index'])
+        ->name('comercial.cotizaciones.index');
+    Route::get('/comercial/cotizaciones/crear', [NuevaCotizacionController::class, 'create'])
+        ->name('comercial.cotizaciones.create');
+    Route::post('/comercial/cotizaciones', [NuevaCotizacionController::class, 'store'])
+        ->name('comercial.cotizaciones.store');
 
     // Usuarios y roles conectados a PostgreSQL
     Route::prefix('seguridad/usuarios')
         ->name('seguridad.usuarios.')
-        ->middleware(['can:gestionar-usuarios', EnsureRoleHierarchyAccess::class . ':ADSIS,AC'])
+        ->middleware(['can:gestionar-usuarios', EnsureRoleHierarchyAccess::class.':ADSIS,AC'])
         ->group(function () {
             Route::get('/', [UsuarioController::class, 'index'])->name('index');
             Route::post('/', [UsuarioController::class, 'store'])->name('store');
@@ -108,4 +121,10 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
         });
 });
 
-require __DIR__ . '/settings.php';
+Route::prefix('comercial')->name('comercial.')->group(function () {
+    Route::get('clientes', [ClientesController::class, 'index'])->name('clientes.index');
+    Route::get('clientes/exportar', [ClientesController::class, 'exportar'])->name('clientes.exportar');
+    // ...
+});
+
+require __DIR__.'/settings.php';

@@ -3,6 +3,7 @@
 namespace App\Models\Comercial;
 
 use App\Enums\Comercial\EtapaOportunidad;
+use App\Models\Seguridad\Usuario;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -43,6 +44,11 @@ class Oportunidades extends Model
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Clientes::class, 'id_cliente', 'id_cliente');
+    }
+
+    public function vendedor(): BelongsTo
+    {
+        return $this->belongsTo(Usuario::class, 'id_vendedor', 'id_usuario');
     }
 
     public function ventas(): HasMany

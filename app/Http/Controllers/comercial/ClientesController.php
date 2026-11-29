@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\comercial;
 
 use App\Enums\Comercial\EtapaCliente;
+use App\Exports\Comercial\ClientesExport;
 use App\Http\Controllers\Controller;
 use App\Models\Comercial\Clientes;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ClientesController extends Controller
 {
@@ -162,5 +165,52 @@ class ClientesController extends Controller
             ->route('comercial.clientes.index')
             ->with('status', 'Cliente registrado correctamente.');
     }
-}
 
+    private function validarFiltros(Request $request): array
+    {
+        return $request->validate([
+            'buscar' => ['nullable', 'string', 'max:120'],
+            'tipo_persona' => ['nullable', 'in:NATURAL,JURIDICA'],
+            'etapa_cliente' => ['nullable', 'in:PROSPECTO,NUEVO,ACTIVO,FIEL,EN_RIESGO,INACTIVO'],
+        ]);
+    }
+
+    private function consultaFiltrada(array $filtros): Builder
+    {
+        $query = Clientes::query();
+
+        if (! empty($filtros['buscar'])) {
+            $termino = '%'.mb_strtolower(trim($filtros['buscar'])).'%';
+
+            $query->where(function ($q) use ($termino): void {
+                $q->whereRaw('LOWER(numero_documento) LIKE ?', [$termino])
+                    ->orWhereRaw('LOWER(nombres) LIKE ?', [$termino])
+                    ->orWhereRaw('LOWER(apellidos) LIKE ?', [$termino])
+                    ->orWhereRaw('LOWER(razon_social) LIKE ?', [$termino])
+                    ->orWhereRaw('LOWER(correo) LIKE ?', [$termino]);
+            });
+        }
+
+        if (! empty($filtros['tipo_persona'])) {
+            $query->where('tipo_persona', $filtros['tipo_persona']);
+        }
+
+        if (! empty($filtros['etapa_cliente'])) {
+            $query->where('etapa_cliente', $filtros['etapa_cliente']);
+        }
+
+        return $query;
+    }
+
+    public function exportar(Request $request)
+    {
+        $filtros = $this->validarFiltros($request);
+
+        $query = $this->consultaFiltrada($filtros)->orderByDesc('id_cliente');
+
+        return Excel::download(
+            new ClientesExport($query),
+            'clientes_'.now()->format('Ymd_His').'.xlsx'
+        );
+    }
+}

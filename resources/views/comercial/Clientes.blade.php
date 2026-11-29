@@ -194,10 +194,17 @@
                 <h1>Directorio de clientes</h1>
                 <p>Consulta, segmenta y acompaña las cuentas registradas en NESS SOFT.</p>
             </div>
-            <a href="{{ route('comercial.clientes.create') }}" class="btn-primary">
-                <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
-                Nuevo cliente
-            </a>
+
+            <div style="display:flex; gap:.75rem; flex-wrap:wrap; align-items:center;">
+                <a href="{{ route('comercial.clientes.exportar', request()->query()) }}" class="btn-primary">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>
+                    Exportar
+                </a>
+                <a href="{{ route('comercial.clientes.create') }}" class="btn-primary">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                    Nuevo cliente
+                </a>
+            </div>
         </header>
 
         @if (session('status'))
@@ -319,10 +326,7 @@
                                     <small>{{ $cliente->correo ?: 'Sin correo' }}</small>
                                 </td>
                                 <td>
-                                    {{ $cliente->numero_documento }}
-                                    @if ($cliente->digito_verificacion)
-- {{ $cliente->digito_verificacion }}
-                                    @endif
+                                    {{ $cliente->numero_documento }}@if ($cliente->digito_verificacion)-{{ $cliente->digito_verificacion }}@endif
                                 </td>
                                 <td>
                                     <div>{{ $cliente->telefono ?: 'Sin teléfono' }}</div>
