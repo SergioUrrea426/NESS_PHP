@@ -5,6 +5,7 @@ use App\Http\Controllers\comercial\CotizacionesController;
 use App\Http\Controllers\comercial\NuevaCotizacionController;
 use App\Http\Controllers\comercial\OportunidadesController;
 use App\Http\Controllers\comercial\ProductosController;
+use App\Http\Controllers\comercial\RendimientoVendedoresController;
 use App\Http\Controllers\Seguridad\AuthController;
 use App\Http\Controllers\Seguridad\CiberseguridadController;
 use App\Http\Controllers\Seguridad\RegistroController;
@@ -83,6 +84,13 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
 
         return view('dashboard', compact('kpis'));
     })->name('dashboard');
+
+    Route::get('/comercial/rendimiento/exportar', [RendimientoVendedoresController::class, 'exportar'])
+        ->middleware('can:ver-rendimiento-comercial')
+        ->name('comercial.rendimiento.exportar');
+    Route::get('/comercial/rendimiento', [RendimientoVendedoresController::class, 'index'])
+        ->middleware('can:ver-rendimiento-comercial')
+        ->name('comercial.rendimiento.index');
 
     // Módulo comercial
     Route::get('/comercial/clientes/crear', [ClientesController::class, 'create'])

@@ -80,6 +80,12 @@ class AppServiceProvider extends ServiceProvider
             return strtoupper((string) optional($usuario->rol)->codigo) === 'ADSIS';
         });
 
+        Gate::define('ver-rendimiento-comercial', function ($usuario) {
+            $codigo = strtoupper((string) optional($usuario->rol)->codigo);
+
+            return in_array($codigo, ['ASC', 'ADSIS'], true);
+        });
+
         RateLimiter::for('login', function (Request $request) {
             $identificador = strtolower(trim((string) $request->input('username', '')));
             return Limit::perMinute(5)->by($identificador . '|' . $request->ip());

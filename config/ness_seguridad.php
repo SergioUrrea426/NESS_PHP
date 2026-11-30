@@ -2,7 +2,7 @@
 
 // config/ness_seguridad.php
 // Cumple con RNF-004 (30 min de inactividad), RNF-040 (parámetros en .env, sin secretos en repositorio)
-// y RF-005 (2FA sin guardar OTP en PostgreSQL).
+// y RF-005 (2FA sin guardar OTP ni su hash en PostgreSQL).
 
 return [
     'max_intentos_login' => (int) env('NESS_MAX_INTENTOS_LOGIN', 5),
@@ -16,9 +16,10 @@ return [
         array_map('trim', explode(',', env('NESS_ROLES_2FA_OBLIGATORIO', 'ADSIS')))
     ),
 
-    // OTP en memoria/caché (nunca en PostgreSQL)
+    // OTP y su hash se conservan en caché dedicada fuera de PostgreSQL.
     'otp_ttl_segundos' => (int) env('NESS_OTP_TTL_SEGUNDOS', 300),
     'otp_max_intentos' => (int) env('NESS_OTP_MAX_INTENTOS', 5),
+    'otp_cache_store' => env('NESS_OTP_CACHE_STORE', 'file'),
 
     // WhatsApp Cloud API (Meta)
     'whatsapp' => [

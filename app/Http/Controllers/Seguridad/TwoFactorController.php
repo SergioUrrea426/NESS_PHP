@@ -96,6 +96,12 @@ class TwoFactorController extends Controller
         $usuario = Usuario::findOrFail($pending['id_usuario']);
         $nuevoDesafio = $this->twoFactorService->emitirDesafio($usuario);
 
+        if (!$nuevoDesafio['enviado']) {
+            return back()->withErrors([
+                'codigo_otp' => 'No fue posible enviar el código por WhatsApp. Verifica el teléfono registrado e intenta nuevamente.',
+            ]);
+        }
+
         $request->session()->put('ness_2fa_pending', [
             'id_usuario' => $usuario->id_usuario,
             'desafio_id' => $nuevoDesafio['desafio_id'],
@@ -103,12 +109,6 @@ class TwoFactorController extends Controller
             'debe_activar_2fa' => $pending['debe_activar_2fa'] ?? false,
             'enviado' => $nuevoDesafio['enviado'],
         ]);
-
-        if (!$nuevoDesafio['enviado']) {
-            return back()->withErrors([
-                'codigo_otp' => 'No fue posible enviar el código por WhatsApp. Verifica el teléfono registrado e intenta nuevamente.',
-            ]);
-        }
 
         return back()->with('status', 'Se ha enviado un nuevo código OTP a tu WhatsApp.');
     }

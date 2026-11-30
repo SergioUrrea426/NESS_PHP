@@ -50,7 +50,7 @@
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <i class="fa-regular fa-user"></i>
                     </div>
-                    <input type="text" id="username" name="username" value="{{ old('username') }}" required autofocus
+                    <input type="text" id="username" name="username" value="{{ old('username') }}" required autofocus autocomplete="username"
                            class="input-field block w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00a2e8] focus:border-[#00a2e8] focus:bg-white @error('username') input-error @enderror"
                            placeholder="admin.ness o usuario@nesssoft.com">
                 </div>
@@ -73,7 +73,7 @@
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <i class="fa-solid fa-lock"></i>
                     </div>
-                    <input type="password" id="password" name="password" required
+                    <input type="password" id="password" name="password" required autocomplete="current-password"
                            class="input-field block w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00a2e8] focus:border-[#00a2e8] focus:bg-white @error('password') input-error @enderror"
                            placeholder="••••••••">
                     <button type="button" id="togglePassword"
@@ -85,16 +85,6 @@
                 <span id="passwordError" class="text-xs text-red-500 hidden mt-1">
                     La contraseña no puede estar vacía.
                 </span>
-            </div>
-
-            <div class="flex items-center justify-between pt-1">
-                <div class="flex items-center">
-                    <input id="remember-me" name="remember" type="checkbox" {{ old('remember') ? 'checked' : '' }}
-                           class="login-remember-checkbox">
-                    <label for="remember-me" class="ml-2 block text-sm text-slate-600 cursor-pointer select-none">
-                        Recordarme en este dispositivo
-                    </label>
-                </div>
             </div>
 
             <button type="submit" id="submitBtn"
@@ -114,35 +104,6 @@
                 </a>
             </div>
 
-            <div class="relative my-3">
-                <div class="absolute inset-0 flex items-center">
-                    <div class="w-full border-t border-slate-200"></div>
-                </div>
-                <div class="relative flex justify-center text-xs uppercase">
-                    <span class="bg-white px-3 text-slate-400 font-semibold tracking-wider">Ingreso Seguro</span>
-                </div>
-            </div>
-
-            <div class="flex justify-center">
-                <a href="{{ route('2fa.whatsapp.show') }}"
-                   class="login-two-factor-card w-full group relative flex items-center justify-between px-4 py-2.5 rounded-xl transition-all duration-300">
-                    <span class="login-two-factor-icons">
-                        <span class="login-two-factor-shield">
-                        <i class="fa-solid fa-shield-halved text-xs"></i>
-                        </span>
-                        <i class="fa-brands fa-whatsapp login-two-factor-whatsapp" aria-hidden="true"></i>
-                    </span>
-                    <div class="flex flex-col text-center mx-auto">
-                        <span class="login-two-factor-title">
-                            Autenticación 2FA
-                        </span>
-                        <span class="login-two-factor-description">
-                            Doble Factor por WhatsApp
-                        </span>
-                    </div>
-                    <i class="fa-solid fa-chevron-right login-two-factor-chevron"></i>
-                </a>
-            </div>
         </form>
 
         <footer class="px-8 py-3 bg-slate-50/80 border-t border-slate-100 text-center">
@@ -152,7 +113,7 @@
                     Contactar a soporte
                 </a>
             </p>
-            <p class="login-signature">Sistema protegido <span aria-hidden="true">•</span> By Erickishin</p>
+            <p class="login-signature">DEVELOMENT BY NESS TEAM</p>
         </footer>
     </main>
 </div>

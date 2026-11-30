@@ -49,7 +49,7 @@
                 <label for="codigo_otp" class="block text-sm font-medium text-slate-700 mb-1">
                     Código de 6 dígitos
                 </label>
-                <input id="codigo_otp" name="codigo_otp" type="text" inputmode="numeric" maxlength="6"
+                <input id="codigo_otp" name="codigo_otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
                        pattern="[0-9]{6}" required autofocus placeholder="000000"
                        class="w-full text-center tracking-[0.4em] text-xl font-mono rounded-xl bg-slate-50 border border-slate-300 px-4 py-3 text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none">
             </div>
@@ -73,7 +73,7 @@
             <a href="{{ route('login') }}" class="text-slate-600 hover:text-slate-900">Volver al login</a>
         </div>
         <div class="mt-5 border-t border-slate-200/50 pt-3 text-center">
-            <p class="login-signature">Sistema protegido <span aria-hidden="true">•</span> By Erickishin</p>
+            <p class="login-signature">DEVELOMENT BY NESS TEAM</p>
         </div>
     </div>
 </div>

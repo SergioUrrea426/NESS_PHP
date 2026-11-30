@@ -41,26 +41,39 @@
                     <span>Panel General</span>
                 </a>
 
-                @if (Route::has('seguridad.usuarios.index'))
-                    <a href="{{ route('seguridad.usuarios.index') }}" class="soc-menu-item">
-                        <i data-lucide="users"></i>
-                        <span>Usuarios y roles</span>
-                    </a>
-                @endif
+                @can('ver-rendimiento-comercial')
+                    @if (Route::has('comercial.rendimiento.index'))
+                        <a href="{{ route('comercial.rendimiento.index') }}" class="soc-menu-item">
+                            <i data-lucide="scale"></i>
+                            <span>Análisis comercial</span>
+                        </a>
+                    @endif
+                @endcan
+
+                @can('gestionar-usuarios')
+                    @if (Route::has('seguridad.usuarios.index'))
+                        <a href="{{ route('seguridad.usuarios.index') }}" class="soc-menu-item">
+                            <i data-lucide="users"></i>
+                            <span>Usuarios y roles</span>
+                        </a>
+                    @endif
+                @endcan
 
                 <a href="{{ route('seguridad.ciberseguridad.index') }}" class="soc-menu-item is-active">
                     <i data-lucide="shield-check"></i>
-                    <span>Monitoreo y Ciberseguridad</span>
+                    <span>Ciberseguridad</span>
                 </a>
             </nav>
         </div>
 
         <div class="soc-sidebar-bottom">
             <div class="soc-integrity-pill">
-                <i data-lucide="lock"></i>
+                <span class="soc-integrity-icon" aria-hidden="true">
+                    <i data-lucide="shield"></i>
+                </span>
                 <span class="soc-integrity-copy">
-                    <strong>Ciberseguridad activa</strong>
-                    <small>by Erickishin</small>
+                    <strong>DESARROLLADO POR NESS TEAM</strong>
+                    <small>Plataforma de Gestión Empresarial • 2026</small>
                 </span>
             </div>
 
@@ -90,7 +103,7 @@
                 <i data-lucide="refresh-cw"></i>
                 <span>Actualizar bitácora</span>
             </a>
-            <a href="{{ route('seguridad.ciberseguridad.exportar', request()->query()) }}" class="soc-btn-ghost">
+            <a href="{{ route('seguridad.ciberseguridad.exportar', request()->query()) }}" class="soc-btn-ghost soc-btn-export">
                 <i data-lucide="download"></i>
                 <span>Exportar informe</span>
             </a>

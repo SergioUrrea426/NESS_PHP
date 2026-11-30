@@ -5,6 +5,7 @@
     <symbol id="icon-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h8"></path></symbol>
     <symbol id="icon-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><path d="M3.3 7 12 12l8.7-5M12 22V12"></path></symbol>
     <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></symbol>
+    <symbol id="icon-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c0 1.7-1.3 3-3 3s-3-1.3-3-3Z"></path><path d="m2 16 3-8 3 8c0 1.7-1.3 3-3 3s-3-1.3-3-3Z"></path><path d="M7 21h10M12 3v18M3 7h2c2.2 0 4-1.8 4-4M21 7h-2c-2.2 0-4-1.8-4-4"></path></symbol>
     <symbol id="icon-user-cog" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"></circle><path d="M2 21v-2a7 7 0 0 1 10.5-6.06M19.4 15a1.7 1.7 0 0 0-2.8 0l-.2.4"></path></symbol>
     <symbol id="icon-shield-check" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"></path><path d="m9 12 2 2 4-4"></path></symbol>
     <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"></path></symbol>
@@ -15,6 +16,7 @@
     $usuarioActual = auth()->user();
     $puedeGestionarUsuarios = \Illuminate\Support\Facades\Gate::allows('gestionar-usuarios');
     $puedeVerCiberseguridad = \Illuminate\Support\Facades\Gate::allows('ver-ciberseguridad');
+    $puedeVerRendimientoComercial = \Illuminate\Support\Facades\Gate::allows('ver-rendimiento-comercial');
     $nombreUsuario = trim((string) ($usuarioActual?->nombres ?? $usuarioActual?->name ?? 'Administrador'));
     $palabrasUsuario = preg_split('/\s+/', $nombreUsuario) ?: [];
     $iniciales = strtoupper(
@@ -66,6 +68,9 @@
                     <li><a href="{{ route('comercial.productos.index') }}" class="nav-link @if(($activePage ?? '') === 'productos') active @endif" data-tooltip="Productos"><svg class="icon" aria-hidden="true"><use href="#icon-package"></use></svg><span>Productos</span></a></li>
                     <li><a href="{{ route('comercial.cotizaciones.index') }}" class="nav-link @if(($activePage ?? '') === 'cotizaciones') active @endif" data-tooltip="Cotizaciones"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg><span>Cotizaciones</span></a></li>
                     <li><a href="{{ route('comercial.oportunidades.index') }}" class="nav-link @if(($activePage ?? '') === 'oportunidades') active @endif" data-tooltip="Oportunidades"><svg class="icon" aria-hidden="true"><use href="#icon-target"></use></svg><span>Oportunidades</span></a></li>
+                    @if ($puedeVerRendimientoComercial && Route::has('comercial.rendimiento.index'))
+                        <li><a href="{{ route('comercial.rendimiento.index') }}" class="nav-link @if(($activePage ?? '') === 'rendimiento') active @endif" data-tooltip="Análisis comercial"><svg class="icon" aria-hidden="true"><use href="#icon-scale"></use></svg><span>Análisis comercial</span></a></li>
+                    @endif
                 </ul>
             </div>
             <div class="nav-divider"></div>
@@ -77,7 +82,7 @@
                         <li><a href="{{ route('seguridad.usuarios.index') }}" class="nav-link @if(($activePage ?? '') === 'usuarios') active @endif" data-tooltip="Usuarios y roles"><svg class="icon" aria-hidden="true"><use href="#icon-user-cog"></use></svg><span>Usuarios y roles</span></a></li>
                     @endif
                     @if ($puedeVerCiberseguridad && Route::has('seguridad.ciberseguridad.index'))
-                        <li><a href="{{ route('seguridad.ciberseguridad.index') }}" class="nav-link" data-tooltip="Seguridad y permisos"><svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg><span>Seguridad y permisos</span></a></li>
+                        <li><a href="{{ route('seguridad.ciberseguridad.index') }}" class="nav-link @if(($activePage ?? '') === 'ciberseguridad') active @endif" data-tooltip="Ciberseguridad"><svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg><span>Ciberseguridad</span></a></li>
                     @endif
                     </ul>
                 </div>
@@ -85,13 +90,6 @@
         </nav>
     </div>
     <div class="sidebar-footer-stack">
-        <div class="sidebar-security-badge">
-            <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
-            <span class="security-badge-copy">
-                <strong>Ciberseguridad activa</strong>
-                <small>by Erickishin</small>
-            </span>
-        </div>
         <form method="POST" action="{{ route('logout') }}" class="logout-form">@csrf<button type="submit" class="btn-sidebar-logout"><svg class="icon" aria-hidden="true"><use href="#icon-log-out"></use></svg><span>Cerrar sesión</span></button></form>
     </div>
 </aside>

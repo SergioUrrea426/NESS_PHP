@@ -25,7 +25,7 @@ class RegistroController extends Controller
             'nombres' => ['required', 'string', 'max:150'],
             'username' => ['required', 'string', 'max:60', 'alpha_dash', 'unique:pgsql.seguridad.usuarios,username'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:pgsql.seguridad.usuarios,email'],
-            'telefono' => ['nullable', 'string', 'max:30'],
+            'telefono' => ['required', 'string', 'max:30'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
@@ -54,7 +54,7 @@ class RegistroController extends Controller
                 'password_hash' => $hashArgon2id,
                 'telefono' => !empty($datos['telefono']) ? trim($datos['telefono']) : null,
                 'estado' => 'ACTIVO',
-                'activo_2fa' => false,
+                'activo_2fa' => true,
                 'requiere_cambio_password' => false,
             ]);
 

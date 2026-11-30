@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Seguridad;
 use App\Http\Controllers\Controller;
 use App\Models\Seguridad\Usuario;
 use App\Services\Seguridad\AuthSecurityService;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,7 +44,10 @@ class AuthController extends Controller
         );
 
         if ($resultado['status'] === 'blocked') {
-            $hasta = optional($resultado['bloqueo_hasta'])->format('d/m/Y H:i:s') ?? 'unos minutos';
+            $bloqueoHasta = $resultado['bloqueo_hasta'] ?? null;
+            $hasta = $bloqueoHasta
+                ? Carbon::parse($bloqueoHasta, 'America/Bogota')->format('d/m/Y H:i:s')
+                : 'unos minutos';
             return back()
                 ->withInput($request->only('username'))
                 ->withErrors([

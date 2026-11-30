@@ -4,6 +4,7 @@ namespace App\Services\Seguridad;
 
 use App\Contracts\WhatsAppOtpSenderInterface;
 use App\Models\Seguridad\Usuario;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -53,26 +54,38 @@ class MetaWhatsAppOtpSender implements WhatsAppOtpSenderInterface
             return false;
         }
 
-        $response = Http::withToken($token)
-            ->timeout(10)
-            ->post("https://graph.facebook.com/v21.0/{$phoneNumberId}/messages", [
-                'messaging_product' => 'whatsapp',
-                'to' => $telefonoNormalizado,
-                'type' => 'template',
-                'template' => [
-                    'name' => $template,
-                    'language' => ['code' => $lang],
-                    'components' => [
-                        [
-                            'type' => 'body',
-                            'parameters' => [
-                                ['type' => 'text', 'text' => $codigo],
-                                ['type' => 'text', 'text' => (string) $minutosVigencia],
+        $nombreDestinatario = (string) ($usuario->nombres ?: $usuario->username ?: 'Usuario');
+
+        try {
+            $response = Http::withToken($token)
+                ->timeout(10)
+                ->post("https://graph.facebook.com/v21.0/{$phoneNumberId}/messages", [
+                    'messaging_product' => 'whatsapp',
+                    'to' => $telefonoNormalizado,
+                    'type' => 'template',
+                    'template' => [
+                        'name' => $template,
+                        'language' => ['code' => $lang],
+                        'components' => [
+                            [
+                                'type' => 'body',
+                                'parameters' => [
+                                    ['type' => 'text', 'text' => $nombreDestinatario],
+                                    ['type' => 'text', 'text' => $codigo],
+                                    ['type' => 'text', 'text' => (string) $minutosVigencia],
+                                ],
                             ],
                         ],
                     ],
-                ],
+                ]);
+        } catch (ConnectionException $e) {
+            Log::error('[NESS 2FA WhatsApp - META] No fue posible conectar con Meta para enviar el código OTP.', [
+                'usuario_id' => $usuario->id_usuario,
+                'error' => $e->getMessage(),
             ]);
+
+            return false;
+        }
 
         if (!$response->successful()) {
             Log::error('[NESS 2FA WhatsApp - META] Error al enviar mensaje OTP.', [

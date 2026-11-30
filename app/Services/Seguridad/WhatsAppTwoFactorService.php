@@ -4,9 +4,11 @@ namespace App\Services\Seguridad;
 
 use App\Contracts\WhatsAppOtpSenderInterface;
 use App\Models\Seguridad\Usuario;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use LogicException;
 
 class WhatsAppTwoFactorService
 {
@@ -21,11 +23,12 @@ class WhatsAppTwoFactorService
         $codigo = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $desafioId = (string) Str::uuid();
 
-        Cache::put(
+        $cache = $this->otpCache();
+        $cache->put(
             $this->cacheKey($desafioId),
             [
                 'id_usuario' => $usuario->id_usuario,
-                'codigo_hash' => hash('sha256', $codigo),
+                'codigo_hash' => $this->hashCodigo($codigo),
                 'intentos' => 0,
                 'expira_en' => now('America/Bogota')->addSeconds($ttlSegundos)->timestamp,
             ],
@@ -33,6 +36,10 @@ class WhatsAppTwoFactorService
         );
 
         $enviado = $this->sender->enviarCodigoOtp($usuario, $codigo, $minutos);
+
+        if (!$enviado) {
+            $cache->forget($this->cacheKey($desafioId));
+        }
 
         return [
             'desafio_id' => $desafioId,
@@ -44,31 +51,33 @@ class WhatsAppTwoFactorService
     public function verificarYActivar(Usuario $usuario, string $desafioId, string $codigoIngresado, bool $activar2fa = false, ?string $ip = null): bool
     {
         $key = $this->cacheKey($desafioId);
-        $payload = Cache::get($key);
+        $cache = $this->otpCache();
+        $payload = $cache->get($key);
 
-        if (!$payload
-            || (int) $payload['id_usuario'] !== (int) $usuario->id_usuario
-            || (int) ($payload['expira_en'] ?? 0) < now('America/Bogota')->timestamp) {
-            Cache::forget($key);
+        if (!is_array($payload)
+            || (int) ($payload['id_usuario'] ?? 0) !== (int) $usuario->id_usuario
+            || (int) ($payload['expira_en'] ?? 0) <= now('America/Bogota')->timestamp
+            || !is_string($payload['codigo_hash'] ?? null)) {
+            $cache->forget($key);
             return false;
         }
 
         $maxIntentos = (int) config('ness_seguridad.otp_max_intentos', 5);
-        if ((int) $payload['intentos'] >= $maxIntentos) {
-            Cache::forget($key);
+        if ((int) ($payload['intentos'] ?? 0) >= $maxIntentos) {
+            $cache->forget($key);
             return false;
         }
 
-        $esValido = hash_equals($payload['codigo_hash'], hash('sha256', trim($codigoIngresado)));
+        $esValido = hash_equals($payload['codigo_hash'], $this->hashCodigo(trim($codigoIngresado)));
 
         if (!$esValido) {
-            $payload['intentos'] = (int) $payload['intentos'] + 1;
+            $payload['intentos'] = (int) ($payload['intentos'] ?? 0) + 1;
             $ttlRestante = max(1, (int) ($payload['expira_en'] - now('America/Bogota')->timestamp));
-            Cache::put($key, $payload, now('America/Bogota')->addSeconds($ttlRestante));
+            $cache->put($key, $payload, now('America/Bogota')->addSeconds($ttlRestante));
             return false;
         }
 
-        Cache::forget($key);
+        $cache->forget($key);
 
         if ($activar2fa && !$usuario->activo_2fa) {
             DB::statement(
@@ -79,6 +88,22 @@ class WhatsAppTwoFactorService
         }
 
         return true;
+    }
+
+    private function otpCache(): Repository
+    {
+        $store = (string) config('ness_seguridad.otp_cache_store', 'file');
+
+        if (config("cache.stores.{$store}.driver") === 'database') {
+            throw new LogicException('WhatsApp OTP cache must not use a database store.');
+        }
+
+        return Cache::store($store);
+    }
+
+    private function hashCodigo(string $codigo): string
+    {
+        return hash_hmac('sha256', $codigo, (string) config('app.key'));
     }
 
     private function cacheKey(string $desafioId): string

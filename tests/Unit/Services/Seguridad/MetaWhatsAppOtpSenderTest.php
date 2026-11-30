@@ -88,3 +88,32 @@ test('rejects the log driver outside the local environment', function () {
 
     Log::shouldNotHaveReceived('info');
 });
+
+test('returns a handled failure when Meta cannot be reached', function () {
+    config([
+        'ness_seguridad.whatsapp.driver' => 'meta',
+        'ness_seguridad.whatsapp.token' => 'test-token',
+        'ness_seguridad.whatsapp.phone_number_id' => '123456789',
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'graph.facebook.com/*' => Http::sequence()->pushFailedConnection('connection failure'),
+    ]);
+    Log::spy();
+
+    $usuario = new Usuario;
+    $usuario->forceFill([
+        'id_usuario' => 42,
+        'username' => 'prueba',
+        'telefono' => '+57 300 123 4567',
+    ]);
+
+    expect(app(MetaWhatsAppOtpSender::class)->enviarCodigoOtp($usuario, '012345', 5))
+        ->toBeFalse();
+
+    Log::shouldHaveReceived('error')->once()->with(
+        '[NESS 2FA WhatsApp - META] No fue posible conectar con Meta para enviar el código OTP.',
+        ['usuario_id' => 42]
+    );
+});

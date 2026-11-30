@@ -57,7 +57,7 @@
 
             <div>
                 <label for="telefono" class="block text-sm font-medium text-slate-700 mb-1">Teléfono / WhatsApp</label>
-                <input type="text" id="telefono" name="telefono" value="{{ old('telefono') }}"
+                <input type="text" id="telefono" name="telefono" value="{{ old('telefono') }}" required
                        placeholder="Ej. 573001234567"
                        class="block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0b3b80]">
             </div>

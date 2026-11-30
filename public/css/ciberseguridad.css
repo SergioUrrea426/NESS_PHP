@@ -186,7 +186,12 @@ body.soc-body {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  overflow: hidden;
+  max-height: calc(100vh - 300px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  scrollbar-width: thin;
 }
 
 .soc-menu-item {
@@ -232,17 +237,31 @@ body.soc-body {
 .soc-integrity-pill {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #34d399;
-  background: rgba(0, 245, 155, 0.09);
-  border: 1px solid rgba(0, 245, 155, 0.28);
-  border-radius: 10px;
-  padding: 6px 8px;
+  justify-content: flex-start;
+  gap: 11px;
+  color: #5eead4;
+  background: rgba(8, 47, 73, 0.38);
+  border: 1px solid rgba(45, 212, 191, 0.22);
+  border-radius: 12px;
+  padding: 10px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-.soc-integrity-pill i {
-  color: #34d399;
+.soc-integrity-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.1);
+  border: 1px solid rgba(45, 212, 191, 0.16);
+  border-radius: 10px;
+}
+
+.soc-integrity-icon i {
+  color: #2dd4bf;
 }
 
 .soc-integrity-copy {
@@ -250,23 +269,24 @@ body.soc-body {
   min-width: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  text-align: center;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
 }
 
 .soc-integrity-copy strong {
-  color: #34d399;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.2;
+  color: #5eead4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.35;
 }
 
 .soc-integrity-copy small {
-  color: #6ee7b7;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .soc-logout {
@@ -378,6 +398,20 @@ body.soc-body {
 .soc-btn-ghost:hover {
   background: rgba(255, 255, 255, 0.06);
   color: #ffffff;
+}
+
+.soc-btn-export {
+  border-color: rgba(0, 245, 155, 0.55);
+  color: #a7f3d0;
+  background: rgba(0, 245, 155, 0.08);
+  box-shadow: 0 0 14px rgba(0, 245, 155, 0.12);
+}
+
+.soc-btn-export:hover {
+  border-color: var(--neon-emerald);
+  color: #ffffff;
+  background: rgba(0, 245, 155, 0.16);
+  box-shadow: 0 0 20px rgba(0, 245, 155, 0.24);
 }
 
 /* KPIS */
@@ -707,9 +741,11 @@ body.soc-body {
     position: static;
     width: 100%;
     height: auto;
+    padding-bottom: 12px;
     border-right: none;
     border-bottom: 1px solid var(--line-glow);
   }
+  .soc-menu { max-height: 34vh; }
   .soc-main { padding: 18px 14px 40px; }
 }
 
