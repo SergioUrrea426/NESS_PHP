@@ -73,6 +73,9 @@
             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
             <circle cx="12" cy="12" r="3"></circle>
         </symbol>
+        <symbol id="icon-pencil" viewBox="0 0 24 24">
+            <path d="m16 4 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4z"></path>
+        </symbol>
         <symbol id="icon-log-out" viewBox="0 0 24 24">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
             <polyline points="16 17 21 12 16 7"></polyline>
@@ -111,9 +114,7 @@
             </div>
         </header>
 
-        @if (session('status'))
-            <div class="clientes-alert success" role="status">{{ session('status') }}</div>
-        @endif
+        @include('partials.status-success')
 
         <section class="client-summary-grid" aria-label="Resumen de clientes">
             <div class="client-summary-card">
@@ -249,14 +250,22 @@
                                 </td>
                                 <td>
                                     <div class="client-actions">
-                                        <button
+                                        <a
+                                            href="{{ route('comercial.clientes.edit', $cliente) }}"
                                             class="icon-action"
-                                            type="button"
+                                            title="Editar cliente"
+                                            aria-label="Editar cliente {{ $nombreCliente }}"
+                                        >
+                                            <svg class="icon" aria-hidden="true"><use href="#icon-pencil"></use></svg>
+                                        </a>
+                                        <a
+                                            href="{{ route('comercial.cotizaciones.create', ['id_cliente' => $cliente->id_cliente]) }}"
+                                            class="icon-action"
                                             title="Nueva cotización"
                                             aria-label="Nueva cotización para {{ $nombreCliente }}"
                                         >
                                             <svg class="icon" aria-hidden="true"><use href="#icon-file-plus"></use></svg>
-                                        </button>
+                                        </a>
                                         <button
                                             class="icon-action"
                                             type="button"

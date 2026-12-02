@@ -32,9 +32,7 @@
             </div>
         </header>
 
-        @if (session('status'))
-            <div class="quotes-alert success" role="status">{{ session('status') }}</div>
-        @endif
+        @include('partials.status-success')
         @if ($errors->any())
             <div class="clientes-alert error" role="alert">
                 <strong>No se pudo actualizar la cotización:</strong>

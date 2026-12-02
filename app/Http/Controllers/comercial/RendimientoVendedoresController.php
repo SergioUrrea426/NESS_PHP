@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\comercial;
 
-use App\Http\Controllers\Controller;
 use App\Exports\Comercial\RendimientoVendedoresExport;
+use App\Http\Controllers\Controller;
 use App\Services\Comercial\RendimientoVendedoresService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Illuminate\View\View;
 
 class RendimientoVendedoresController extends Controller
 {
@@ -49,7 +49,7 @@ class RendimientoVendedoresController extends Controller
                 'nullable',
                 Rule::in(['ingresos', 'ventas', 'conversion', 'pipeline', 'comisiones']),
             ],
-            'direccion' => ['nullable', Rule::in(['asc', 'desc'])],
+            'direccion' => ['nullable', Rule::in(['ac', 'desc'])],
         ]);
     }
 }

@@ -16,8 +16,9 @@ class MetaWhatsAppOtpSender implements WhatsAppOtpSenderInterface
         $telefonoNormalizado = preg_replace('/\D+/', '', (string) $usuario->telefono);
 
         if ($driver === 'log') {
-            if (!app()->environment('local')) {
+            if (! app()->environment('local')) {
                 Log::warning('[NESS 2FA WhatsApp] El controlador log solo está permitido en local.');
+
                 return false;
             }
 
@@ -33,6 +34,7 @@ class MetaWhatsAppOtpSender implements WhatsAppOtpSenderInterface
 
         if ($driver !== 'meta') {
             Log::error('[NESS 2FA WhatsApp] Controlador no válido; usa meta o log (solo local).');
+
             return false;
         }
 
@@ -41,6 +43,7 @@ class MetaWhatsAppOtpSender implements WhatsAppOtpSenderInterface
                 'usuario_id' => $usuario->id_usuario,
                 'username' => $usuario->username,
             ]);
+
             return false;
         }
 
@@ -48,36 +51,42 @@ class MetaWhatsAppOtpSender implements WhatsAppOtpSenderInterface
         $token = (string) config('ness_seguridad.whatsapp.token');
         $template = (string) config('ness_seguridad.whatsapp.template_name');
         $lang = (string) config('ness_seguridad.whatsapp.language_code');
+        $caBundle = (string) config('ness_seguridad.whatsapp.ca_bundle', '');
 
         if ($phoneNumberId === '' || $token === '') {
             Log::error('[NESS 2FA WhatsApp - META] Faltan NESS_WHATSAPP_PHONE_ID o NESS_WHATSAPP_TOKEN en .env.');
+
             return false;
         }
 
         $nombreDestinatario = (string) ($usuario->nombres ?: $usuario->username ?: 'Usuario');
 
         try {
-            $response = Http::withToken($token)
-                ->timeout(10)
-                ->post("https://graph.facebook.com/v21.0/{$phoneNumberId}/messages", [
-                    'messaging_product' => 'whatsapp',
-                    'to' => $telefonoNormalizado,
-                    'type' => 'template',
-                    'template' => [
-                        'name' => $template,
-                        'language' => ['code' => $lang],
-                        'components' => [
-                            [
-                                'type' => 'body',
-                                'parameters' => [
-                                    ['type' => 'text', 'text' => $nombreDestinatario],
-                                    ['type' => 'text', 'text' => $codigo],
-                                    ['type' => 'text', 'text' => (string) $minutosVigencia],
-                                ],
+            $request = Http::withToken($token)->timeout(10);
+
+            if ($caBundle !== '') {
+                $request = $request->withOptions(['verify' => $caBundle]);
+            }
+
+            $response = $request->post("https://graph.facebook.com/v21.0/{$phoneNumberId}/messages", [
+                'messaging_product' => 'whatsapp',
+                'to' => $telefonoNormalizado,
+                'type' => 'template',
+                'template' => [
+                    'name' => $template,
+                    'language' => ['code' => $lang],
+                    'components' => [
+                        [
+                            'type' => 'body',
+                            'parameters' => [
+                                ['type' => 'text', 'text' => $nombreDestinatario],
+                                ['type' => 'text', 'text' => $codigo],
+                                ['type' => 'text', 'text' => (string) $minutosVigencia],
                             ],
                         ],
                     ],
-                ]);
+                ],
+            ]);
         } catch (ConnectionException $e) {
             Log::error('[NESS 2FA WhatsApp - META] No fue posible conectar con Meta para enviar el código OTP.', [
                 'usuario_id' => $usuario->id_usuario,
@@ -87,12 +96,13 @@ class MetaWhatsAppOtpSender implements WhatsAppOtpSenderInterface
             return false;
         }
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             Log::error('[NESS 2FA WhatsApp - META] Error al enviar mensaje OTP.', [
                 'usuario_id' => $usuario->id_usuario,
                 'status' => $response->status(),
                 'body' => $response->body(),
             ]);
+
             return false;
         }
 

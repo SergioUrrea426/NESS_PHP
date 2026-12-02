@@ -28,5 +28,6 @@ return [
         'phone_number_id' => env('NESS_WHATSAPP_PHONE_ID'),
         'template_name' => env('NESS_WHATSAPP_TEMPLATE', 'ness_otp_2fa'),
         'language_code' => env('NESS_WHATSAPP_LANG', 'en_US'),
+        'ca_bundle' => env('NESS_WHATSAPP_CA_BUNDLE'),
     ],
 ];

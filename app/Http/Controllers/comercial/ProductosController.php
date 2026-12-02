@@ -7,10 +7,13 @@ use App\Exports\Comercial\ProductosExport;
 use App\Http\Controllers\Controller;
 use App\Models\Comercial\Productos;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -49,57 +52,54 @@ class ProductosController extends Controller
 
     public function create(): View
     {
+        return view('comercial.ProductosCrear', $this->opcionesFormulario() + [
+            'producto' => null,
+        ]);
+    }
+
+    public function edit(Productos $producto): View
+    {
+        return view('comercial.ProductosCrear', $this->opcionesFormulario($producto) + compact('producto'));
+    }
+
+    /**
+     * @return array{
+     *     categorias: Collection<int, \stdClass>,
+     *     marcas: Collection<int, \stdClass>,
+     *     unidades: Collection<int, \stdClass>,
+     *     naturalezas: list<NaturalezaProducto>
+     * }
+     */
+    private function opcionesFormulario(?Productos $producto = null): array
+    {
+        $catalogosActuales = $producto === null ? [] : array_filter([
+            $producto->id_categoria,
+            $producto->id_marca,
+            $producto->id_unidad_medida,
+        ]);
         $catalogos = DB::table('seguridad.catalogos_generales')
             ->whereIn('tipo_catalogo', ['CATEGORIA_PRODUCTO', 'MARCA', 'UNIDAD_MEDIDA'])
-            ->where('estado', true)
+            ->where(function (QueryBuilder $query) use ($catalogosActuales): void {
+                $query->where('estado', true);
+
+                if ($catalogosActuales !== []) {
+                    $query->orWhereIn('id_catalogo', $catalogosActuales);
+                }
+            })
             ->orderBy('nombre')
             ->get(['id_catalogo', 'tipo_catalogo', 'nombre']);
 
-        return view('comercial.ProductosCrear', [
+        return [
             'categorias' => $catalogos->where('tipo_catalogo', 'CATEGORIA_PRODUCTO'),
             'marcas' => $catalogos->where('tipo_catalogo', 'MARCA'),
             'unidades' => $catalogos->where('tipo_catalogo', 'UNIDAD_MEDIDA'),
             'naturalezas' => NaturalezaProducto::cases(),
-        ]);
+        ];
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $connection = DB::getDefaultConnection();
-
-        $datos = $request->validate([
-            'sku' => [
-                'nullable',
-                'string',
-                'max:30',
-                Rule::unique($connection.'.comercial.productos', 'sku'),
-            ],
-            'nombre' => ['required', 'string', 'max:150'],
-            'descripcion' => ['nullable', 'string', 'max:255'],
-            'id_categoria' => [
-                'nullable',
-                'integer',
-                Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
-                    ->where('tipo_catalogo', 'CATEGORIA_PRODUCTO')
-                    ->where('estado', true),
-            ],
-            'id_marca' => [
-                'nullable',
-                'integer',
-                Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
-                    ->where('tipo_catalogo', 'MARCA')
-                    ->where('estado', true),
-            ],
-            'id_unidad_medida' => [
-                'required',
-                'integer',
-                Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
-                    ->where('tipo_catalogo', 'UNIDAD_MEDIDA')
-                    ->where('estado', true),
-            ],
-            'naturaleza' => ['required', Rule::enum(NaturalezaProducto::class)],
-            'precio_base' => ['required', 'numeric', 'min:0', 'max:9999999999999.99'],
-        ]);
+        $datos = $this->validarDatosProducto($request);
 
         Productos::query()->create([
             'sku' => isset($datos['sku']) ? trim($datos['sku']) : null,
@@ -116,6 +116,86 @@ class ProductosController extends Controller
         return redirect()
             ->route('comercial.productos.index')
             ->with('status', 'Producto creado correctamente.');
+    }
+
+    public function update(Request $request, Productos $producto): RedirectResponse
+    {
+        $datos = $this->validarDatosProducto($request, $producto);
+
+        $producto->update([
+            'sku' => isset($datos['sku']) ? trim($datos['sku']) : null,
+            'nombre' => trim($datos['nombre']),
+            'descripcion' => isset($datos['descripcion']) ? trim($datos['descripcion']) : null,
+            'id_categoria' => $datos['id_categoria'] ?? null,
+            'id_marca' => $datos['id_marca'] ?? null,
+            'id_unidad_medida' => $datos['id_unidad_medida'],
+            'naturaleza' => NaturalezaProducto::from($datos['naturaleza']),
+            'precio_base' => $datos['precio_base'],
+            'estado' => $datos['estado'],
+        ]);
+
+        return redirect()
+            ->route('comercial.productos.index')
+            ->with('status', 'Producto actualizado correctamente.');
+    }
+
+    private function validarDatosProducto(Request $request, ?Productos $producto = null): array
+    {
+        $connection = DB::getDefaultConnection();
+        $skuUnico = Rule::unique($connection.'.comercial.productos', 'sku');
+
+        if ($producto !== null) {
+            $skuUnico->ignore($producto->id_producto, 'id_producto');
+        }
+
+        $reglas = [
+            'sku' => [
+                'nullable',
+                'string',
+                'max:30',
+                $skuUnico,
+            ],
+            'nombre' => ['required', 'string', 'max:150'],
+            'descripcion' => ['nullable', 'string', 'max:255'],
+            'id_categoria' => [
+                'nullable',
+                'integer',
+                $this->reglaCatalogoActivo('CATEGORIA_PRODUCTO', $producto?->id_categoria),
+            ],
+            'id_marca' => [
+                'nullable',
+                'integer',
+                $this->reglaCatalogoActivo('MARCA', $producto?->id_marca),
+            ],
+            'id_unidad_medida' => [
+                'required',
+                'integer',
+                $this->reglaCatalogoActivo('UNIDAD_MEDIDA', $producto?->id_unidad_medida),
+            ],
+            'naturaleza' => ['required', Rule::enum(NaturalezaProducto::class)],
+            'precio_base' => ['required', 'numeric', 'min:0', 'max:9999999999999.99'],
+        ];
+
+        if ($producto !== null) {
+            $reglas['estado'] = ['required', 'boolean'];
+        }
+
+        return $request->validate($reglas);
+    }
+
+    private function reglaCatalogoActivo(string $tipoCatalogo, ?int $catalogoActual): Exists
+    {
+        $connection = DB::getDefaultConnection();
+
+        return Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
+            ->where('tipo_catalogo', $tipoCatalogo)
+            ->where(function (QueryBuilder $query) use ($catalogoActual): void {
+                $query->where('estado', true);
+
+                if ($catalogoActual !== null) {
+                    $query->orWhere('id_catalogo', $catalogoActual);
+                }
+            });
     }
 
     private function validarFiltros(Request $request): array

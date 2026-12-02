@@ -146,10 +146,10 @@ test('ASC and ADSIS can view the historical ranking for sellers across all roles
             === ['ana', 'beto', 'cero', 'ac']);
 });
 
-test('only ASC and ADSIS have the commercial performance ability', function () {
-    expect(Gate::forUser(usuarioConRolParaRendimientoTest('ASC'))->allows('ver-rendimiento-comercial'))->toBeTrue()
+test('only AC and ADSIS have the commercial performance ability', function () {
+    expect(Gate::forUser(usuarioConRolParaRendimientoTest('ASC'))->allows('ver-rendimiento-comercial'))->toBeFalse()
         ->and(Gate::forUser(usuarioConRolParaRendimientoTest('ADSIS'))->allows('ver-rendimiento-comercial'))->toBeTrue()
-        ->and(Gate::forUser(usuarioConRolParaRendimientoTest('AC'))->allows('ver-rendimiento-comercial'))->toBeFalse();
+        ->and(Gate::forUser(usuarioConRolParaRendimientoTest('AC'))->allows('ver-rendimiento-comercial'))->toBeTrue();
 });
 
 test('cybersecurity sidebar only shows the requested main sections', function () {
@@ -179,9 +179,20 @@ test('cybersecurity sidebar only shows the requested main sections', function ()
         ->not->toContain('Oportunidades');
 });
 
-test('AC cannot access the commercial performance dashboard', function () {
+test('AC can access the commercial performance dashboard', function () {
+    prepararTablasRendimientoVendedoresTest();
+
     $this->withoutMiddleware([CheckSessionTimeout::class, SetPostgresSessionContext::class])
         ->actingAs(usuarioConRolParaRendimientoTest('AC'))
+        ->get(route('comercial.rendimiento.index'))
+        ->assertOk()
+        ->assertSee('Ranking histórico')
+        ->assertSee('href="'.route('comercial.rendimiento.index').'"', false);
+});
+
+test('ASC cannot access the commercial performance dashboard', function () {
+    $this->withoutMiddleware([CheckSessionTimeout::class, SetPostgresSessionContext::class])
+        ->actingAs(usuarioConRolParaRendimientoTest('ASC'))
         ->get(route('comercial.rendimiento.index'))
         ->assertForbidden();
 });

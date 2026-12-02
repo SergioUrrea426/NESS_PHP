@@ -51,9 +51,7 @@
             </div>
         </section>
 
-        @if (session('status'))
-            <div class="opportunities-alert success" role="status">{{ session('status') }}</div>
-        @endif
+        @include('partials.status-success')
 
         <section class="table-card opportunity-table-card">
             <div class="table-heading">
@@ -72,6 +70,7 @@
                             <th>Etapa</th>
                             <th>Valor estimado</th>
                             <th>Cierre estimado</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -88,10 +87,20 @@
                                 <td>{{ ucfirst(strtolower(str_replace('_', ' ', $oportunidad->etapa->value))) }}</td>
                                 <td><strong>$ {{ number_format((float) $oportunidad->valor_estimado, 0, ',', '.') }}</strong></td>
                                 <td>{{ $oportunidad->fecha_cierre_estimada?->format('d/m/Y') ?? '—' }}</td>
+                                <td>
+                                    <a
+                                        href="{{ route('comercial.oportunidades.edit', $oportunidad) }}"
+                                        class="icon-action"
+                                        title="Editar oportunidad"
+                                        aria-label="Editar oportunidad para {{ $nombreCliente }}"
+                                    >
+                                        <i data-lucide="pencil"></i>
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="empty-state">No hay oportunidades registradas.</td>
+                                <td colspan="6" class="empty-state">No hay oportunidades registradas.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -16,11 +16,16 @@ test('sends the code through Meta WhatsApp when the driver is capitalized', func
         'ness_seguridad.whatsapp.phone_number_id' => '123456789',
         'ness_seguridad.whatsapp.template_name' => 'ness_otp_2fa',
         'ness_seguridad.whatsapp.language_code' => 'es_CO',
+        'ness_seguridad.whatsapp.ca_bundle' => 'C:\\php\\cacert.pem',
     ]);
 
     Http::preventStrayRequests();
     Http::fake([
-        'graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.test']]], 200),
+        'graph.facebook.com/*' => function (Request $request, array $options) {
+            expect($options['verify'] ?? null)->toBe('C:\\php\\cacert.pem');
+
+            return Http::response(['messages' => [['id' => 'wamid.test']]], 200);
+        },
     ]);
 
     $usuario = new Usuario;
@@ -37,7 +42,7 @@ test('sends the code through Meta WhatsApp when the driver is capitalized', func
     Http::assertSent(fn (Request $request) => $request->url() === 'https://graph.facebook.com/v21.0/123456789/messages'
         && $request['to'] === '573001234567'
         && $request['template']['name'] === 'ness_otp_2fa'
-        && $request['template']['components'][0]['parameters'][0]['text'] === '012345');
+        && $request['template']['components'][0]['parameters'][1]['text'] === '012345');
 });
 
 test('logs the OTP when the log driver is used locally', function () {
@@ -112,8 +117,9 @@ test('returns a handled failure when Meta cannot be reached', function () {
     expect(app(MetaWhatsAppOtpSender::class)->enviarCodigoOtp($usuario, '012345', 5))
         ->toBeFalse();
 
-    Log::shouldHaveReceived('error')->once()->with(
-        '[NESS 2FA WhatsApp - META] No fue posible conectar con Meta para enviar el código OTP.',
-        ['usuario_id' => 42]
+    Log::shouldHaveReceived('error')->once()->withArgs(
+        fn (string $message, array $context): bool => $message === '[NESS 2FA WhatsApp - META] No fue posible conectar con Meta para enviar el código OTP.'
+            && ($context['usuario_id'] ?? null) === 42
+            && is_string($context['error'] ?? null)
     );
 });

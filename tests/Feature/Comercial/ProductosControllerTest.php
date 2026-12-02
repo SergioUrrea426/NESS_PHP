@@ -9,6 +9,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
 
+test('requires authentication to edit products', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+
+    $this->get(route('comercial.productos.edit', 1))
+        ->assertRedirect(route('login'));
+
+    $this->put(route('comercial.productos.update', 1))
+        ->assertRedirect(route('login'));
+});
+
 function prepararTablasProductosControllerTest(): void
 {
     $attachedDatabaseNames = array_column(DB::select('PRAGMA database_list'), 'name');
@@ -124,12 +134,100 @@ test('creates an active product that appears in the catalog and quotation form',
     $this->get(route('comercial.productos.index'))
         ->assertOk()
         ->assertSee('Consultoría técnica')
-        ->assertSee('Servicios');
+        ->assertSee('Servicios')
+        ->assertSee(route('comercial.productos.edit', 1), false);
 
     $this->get(route('comercial.cotizaciones.create'))
         ->assertOk()
         ->assertSee('Consultor\\u00eda t\\u00e9cnica')
         ->assertSee('125000');
+});
+
+test('updates product details and rejects an SKU used by another product', function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    prepararTablasProductosControllerTest();
+    insertarCatalogosProductosControllerTest();
+
+    DB::table('comercial.productos')->insert([
+        [
+            'id_producto' => 1,
+            'sku' => 'SERV-001',
+            'nombre' => 'Consultoría técnica',
+            'descripcion' => 'Acompañamiento especializado',
+            'id_categoria' => 1,
+            'id_marca' => 2,
+            'id_unidad_medida' => 3,
+            'naturaleza' => 'SERVICIO',
+            'precio_base' => 125000,
+            'estado' => true,
+        ],
+        [
+            'id_producto' => 2,
+            'sku' => 'SERV-002',
+            'nombre' => 'Instalación',
+            'descripcion' => null,
+            'id_categoria' => null,
+            'id_marca' => null,
+            'id_unidad_medida' => 3,
+            'naturaleza' => 'SERVICIO',
+            'precio_base' => 50000,
+            'estado' => true,
+        ],
+    ]);
+    DB::table('seguridad.catalogos_generales')
+        ->whereIn('id_catalogo', [1, 2, 3])
+        ->update(['estado' => false]);
+
+    $this->withoutMiddleware([
+        Authenticate::class,
+        EnsureEmailIsVerified::class,
+        SetPostgresSessionContext::class,
+    ]);
+
+    $this->get(route('comercial.productos.edit', 1))
+        ->assertOk()
+        ->assertSee('Editar producto o servicio')
+        ->assertSee('value="SERV-001"', false)
+        ->assertSee('name="estado"', false);
+
+    $datosActualizacion = [
+        'sku' => 'SERV-001',
+        'nombre' => 'Consultoría avanzada',
+        'descripcion' => 'Acompañamiento actualizado',
+        'id_categoria' => 1,
+        'id_marca' => 2,
+        'id_unidad_medida' => 3,
+        'naturaleza' => 'SERVICIO',
+        'precio_base' => 150000,
+        'estado' => '0',
+    ];
+
+    $this->put(route('comercial.productos.update', 1), $datosActualizacion)
+        ->assertRedirect(route('comercial.productos.index'))
+        ->assertSessionHas('status', 'Producto actualizado correctamente.');
+
+    $this->assertDatabaseHas('comercial.productos', [
+        'id_producto' => 1,
+        'sku' => 'SERV-001',
+        'nombre' => 'Consultoría avanzada',
+        'precio_base' => 150000,
+        'estado' => false,
+    ]);
+
+    $this->from(route('comercial.productos.edit', 1))
+        ->put(route('comercial.productos.update', 1), [
+            ...$datosActualizacion,
+            'sku' => 'SERV-002',
+        ])
+        ->assertRedirect(route('comercial.productos.edit', 1))
+        ->assertSessionHasErrors('sku');
+
+    $this->assertDatabaseHas('comercial.productos', [
+        'id_producto' => 1,
+        'sku' => 'SERV-001',
+        'nombre' => 'Consultoría avanzada',
+        'estado' => false,
+    ]);
 });
 
 test('rejects a product with a duplicate sku', function () {

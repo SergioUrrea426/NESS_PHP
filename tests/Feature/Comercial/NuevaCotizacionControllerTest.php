@@ -125,6 +125,10 @@ test('shows available customers, salespeople, and catalog products', function ()
         ->assertSee('Ada Lovelace')
         ->assertSee('Vendedor Uno')
         ->assertSee('id_producto');
+
+    $this->get(route('comercial.cotizaciones.create', ['id_cliente' => 1]))
+        ->assertOk()
+        ->assertSee('<option value="1" selected>', false);
 });
 
 test('stores a catalog quotation and calculates its totals on the server', function () {

@@ -9,6 +9,7 @@ use App\Models\Comercial\Clientes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -72,6 +73,21 @@ class ClientesController extends Controller
 
     public function create(): View
     {
+        return view('comercial.clientes.create', $this->opcionesFormulario() + [
+            'cliente' => null,
+        ]);
+    }
+
+    public function edit(Clientes $cliente): View
+    {
+        return view('comercial.clientes.create', $this->opcionesFormulario() + compact('cliente'));
+    }
+
+    /**
+     * @return array{tiposDocumento: Collection, ubicaciones: Collection}
+     */
+    private function opcionesFormulario(): array
+    {
         $tiposDocumento = DB::table('seguridad.catalogos_generales')
             ->where('tipo_catalogo', 'TIPO_DOCUMENTO')
             ->where('estado', true)
@@ -95,52 +111,12 @@ class ClientesController extends Controller
                 'departamento.nombre as departamento',
             ]);
 
-        return view('comercial.clientes.create', compact('tiposDocumento', 'ubicaciones'));
+        return compact('tiposDocumento', 'ubicaciones');
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $connection = DB::getDefaultConnection();
-
-        $datos = $request->validate([
-            'tipo_persona' => ['required', 'in:NATURAL,JURIDICA'],
-            'id_tipo_documento' => [
-                'required',
-                'integer',
-                Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
-                    ->where('tipo_catalogo', 'TIPO_DOCUMENTO')
-                    ->where('estado', true),
-            ],
-            'numero_documento' => [
-                'required',
-                'string',
-                'max:20',
-                Rule::unique($connection.'.comercial.clientes', 'numero_documento')
-                    ->where('id_tipo_documento', $request->input('id_tipo_documento')),
-            ],
-            'digito_verificacion' => ['nullable', 'string', 'size:1'],
-            'nombres' => ['nullable', 'required_if:tipo_persona,NATURAL', 'string', 'max:150'],
-            'apellidos' => ['nullable', 'required_if:tipo_persona,NATURAL', 'string', 'max:150'],
-            'razon_social' => ['nullable', 'required_if:tipo_persona,JURIDICA', 'string', 'max:200'],
-            'correo' => [
-                'required',
-                'string',
-                'email',
-                'max:150',
-                Rule::unique($connection.'.comercial.clientes', 'correo'),
-            ],
-            'telefono' => ['nullable', 'string', 'max:20'],
-            'direccion' => ['nullable', 'string', 'max:200'],
-            'id_ubicacion' => [
-                'nullable',
-                'integer',
-                Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
-                    ->where('tipo_catalogo', 'CIUDAD')
-                    ->where('estado', true),
-            ],
-            'acepta_habeas_data' => ['sometimes', 'boolean'],
-        ]);
-
+        $datos = $this->validarDatosCliente($request);
         $esPersonaNatural = $datos['tipo_persona'] === 'NATURAL';
         $aceptaHabeasData = $request->boolean('acepta_habeas_data');
 
@@ -164,6 +140,101 @@ class ClientesController extends Controller
         return redirect()
             ->route('comercial.clientes.index')
             ->with('status', 'Cliente registrado correctamente.');
+    }
+
+    public function update(Request $request, Clientes $cliente): RedirectResponse
+    {
+        $datos = $this->validarDatosCliente($request, $cliente);
+        $esPersonaNatural = $datos['tipo_persona'] === 'NATURAL';
+        $aceptaHabeasData = $request->boolean('acepta_habeas_data');
+
+        $cliente->update([
+            'tipo_persona' => $datos['tipo_persona'],
+            'id_tipo_documento' => $datos['id_tipo_documento'],
+            'numero_documento' => trim($datos['numero_documento']),
+            'digito_verificacion' => $datos['digito_verificacion'] ?? null,
+            'nombres' => $esPersonaNatural ? trim($datos['nombres']) : null,
+            'apellidos' => $esPersonaNatural ? trim($datos['apellidos']) : null,
+            'razon_social' => $esPersonaNatural ? null : trim($datos['razon_social']),
+            'correo' => mb_strtolower(trim($datos['correo'])),
+            'telefono' => isset($datos['telefono']) ? trim($datos['telefono']) : null,
+            'direccion' => isset($datos['direccion']) ? trim($datos['direccion']) : null,
+            'id_ubicacion' => $datos['id_ubicacion'] ?? null,
+            'acepta_habeas_data' => $aceptaHabeasData,
+            'fecha_aceptacion_habeas_data' => $aceptaHabeasData
+                ? ($cliente->acepta_habeas_data ? $cliente->fecha_aceptacion_habeas_data : now())
+                : null,
+            'etapa_cliente' => $datos['etapa_cliente'],
+        ]);
+
+        return redirect()
+            ->route('comercial.clientes.index')
+            ->with('status', 'Cliente actualizado correctamente.');
+    }
+
+    private function validarDatosCliente(Request $request, ?Clientes $cliente = null): array
+    {
+        if (is_string($request->input('numero_documento'))) {
+            $request->merge(['numero_documento' => trim($request->input('numero_documento'))]);
+        }
+
+        if (is_string($request->input('correo'))) {
+            $request->merge(['correo' => mb_strtolower(trim($request->input('correo')))]);
+        }
+
+        $connection = DB::getDefaultConnection();
+        $documentoUnico = Rule::unique($connection.'.comercial.clientes', 'numero_documento')
+            ->where('id_tipo_documento', $request->input('id_tipo_documento'));
+        $correoUnico = Rule::unique($connection.'.comercial.clientes', 'correo');
+
+        if ($cliente !== null) {
+            $documentoUnico->ignore($cliente->id_cliente, 'id_cliente');
+            $correoUnico->ignore($cliente->id_cliente, 'id_cliente');
+        }
+
+        $reglas = [
+            'tipo_persona' => ['required', 'in:NATURAL,JURIDICA'],
+            'id_tipo_documento' => [
+                'required',
+                'integer',
+                Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
+                    ->where('tipo_catalogo', 'TIPO_DOCUMENTO')
+                    ->where('estado', true),
+            ],
+            'numero_documento' => [
+                'required',
+                'string',
+                'max:20',
+                $documentoUnico,
+            ],
+            'digito_verificacion' => ['nullable', 'string', 'size:1'],
+            'nombres' => ['nullable', 'required_if:tipo_persona,NATURAL', 'string', 'max:150'],
+            'apellidos' => ['nullable', 'required_if:tipo_persona,NATURAL', 'string', 'max:150'],
+            'razon_social' => ['nullable', 'required_if:tipo_persona,JURIDICA', 'string', 'max:200'],
+            'correo' => [
+                'required',
+                'string',
+                'email',
+                'max:150',
+                $correoUnico,
+            ],
+            'telefono' => ['nullable', 'string', 'max:20'],
+            'direccion' => ['nullable', 'string', 'max:200'],
+            'id_ubicacion' => [
+                'nullable',
+                'integer',
+                Rule::exists($connection.'.seguridad.catalogos_generales', 'id_catalogo')
+                    ->where('tipo_catalogo', 'CIUDAD')
+                    ->where('estado', true),
+            ],
+            'acepta_habeas_data' => ['sometimes', 'boolean'],
+        ];
+
+        if ($cliente !== null) {
+            $reglas['etapa_cliente'] = ['required', Rule::in(array_column(EtapaCliente::cases(), 'value'))];
+        }
+
+        return $request->validate($reglas);
     }
 
     private function validarFiltros(Request $request): array

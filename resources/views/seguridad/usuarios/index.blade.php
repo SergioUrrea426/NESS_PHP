@@ -297,11 +297,7 @@
                 @endif
             </header>
 
-            @if (session('status'))
-                <div class="users-alert success" role="status" aria-live="polite">
-                    {{ session('status') }}
-                </div>
-            @endif
+            @include('partials.status-success')
 
             @if (session('error'))
                 <div class="users-alert info" role="alert" aria-live="polite">

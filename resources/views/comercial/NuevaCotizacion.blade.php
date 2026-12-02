@@ -34,7 +34,7 @@
                     <select id="id_cliente" name="id_cliente" class="client-form-control" required>
                         <option value="">Seleccione un cliente</option>
                         @foreach ($clientes as $cliente)
-                            <option value="{{ $cliente->id_cliente }}" @selected((string) old('id_cliente') === (string) $cliente->id_cliente)>
+                            <option value="{{ $cliente->id_cliente }}" @selected((string) old('id_cliente', request('id_cliente')) === (string) $cliente->id_cliente)>
                                 {{ $cliente->razon_social ?: trim(($cliente->nombres ?? '').' '.($cliente->apellidos ?? '')) }}
                             </option>
                         @endforeach

@@ -95,8 +95,12 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
     // Módulo comercial
     Route::get('/comercial/clientes/crear', [ClientesController::class, 'create'])
         ->name('comercial.clientes.create');
+    Route::get('/comercial/clientes/{cliente}/editar', [ClientesController::class, 'edit'])
+        ->name('comercial.clientes.edit');
     Route::post('/comercial/clientes', [ClientesController::class, 'store'])
         ->name('comercial.clientes.store');
+    Route::put('/comercial/clientes/{cliente}', [ClientesController::class, 'update'])
+        ->name('comercial.clientes.update');
     Route::get('/comercial/clientes', [ClientesController::class, 'index'])
         ->name('comercial.clientes.index');
     Route::get('/comercial/clientes/exportar', [ClientesController::class, 'exportar'])
@@ -107,14 +111,22 @@ Route::middleware(['auth', CheckSessionTimeout::class, SetPostgresSessionContext
         ->name('comercial.oportunidades.index');
     Route::get('/comercial/oportunidades/crear', [OportunidadesController::class, 'create'])
         ->name('comercial.oportunidades.create');
+    Route::get('/comercial/oportunidades/{oportunidad}/editar', [OportunidadesController::class, 'edit'])
+        ->name('comercial.oportunidades.edit');
     Route::post('/comercial/oportunidades', [OportunidadesController::class, 'store'])
         ->name('comercial.oportunidades.store');
+    Route::put('/comercial/oportunidades/{oportunidad}', [OportunidadesController::class, 'update'])
+        ->name('comercial.oportunidades.update');
     Route::get('/comercial/productos', [ProductosController::class, 'index'])
         ->name('comercial.productos.index');
     Route::get('/comercial/productos/crear', [ProductosController::class, 'create'])
         ->name('comercial.productos.create');
+    Route::get('/comercial/productos/{producto}/editar', [ProductosController::class, 'edit'])
+        ->name('comercial.productos.edit');
     Route::post('/comercial/productos', [ProductosController::class, 'store'])
         ->name('comercial.productos.store');
+    Route::put('/comercial/productos/{producto}', [ProductosController::class, 'update'])
+        ->name('comercial.productos.update');
     Route::get('/comercial/productos/exportar', [ProductosController::class, 'exportar'])
         ->name('comercial.productos.exportar');
     Route::get('/comercial/cotizaciones', [CotizacionesController::class, 'index'])

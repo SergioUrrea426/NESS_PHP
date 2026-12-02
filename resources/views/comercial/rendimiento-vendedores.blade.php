@@ -89,7 +89,7 @@
                 <label for="rendimiento-direccion">Orden</label>
                 <select id="rendimiento-direccion" name="direccion">
                     <option value="desc" @selected($filtros['direccion'] === 'desc')>Mayor a menor</option>
-                    <option value="asc" @selected($filtros['direccion'] === 'asc')>Menor a mayor</option>
+                    <option value="ac" @selected($filtros['direccion'] === 'ac')>Menor a mayor</option>
                 </select>
             </div>
 

@@ -32,9 +32,7 @@
             </div>
         </header>
 
-        @if (session('status'))
-            <div class="clientes-alert success" role="status">{{ session('status') }}</div>
-        @endif
+        @include('partials.status-success')
 
         @if ($errors->any())
             <div class="clientes-alert error" role="alert">
@@ -95,6 +93,7 @@
                             <th>Naturaleza</th>
                             <th>Precio base</th>
                             <th>Estado</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -123,10 +122,20 @@
                                         {{ $producto->estado ? 'Activo' : 'Inactivo' }}
                                     </span>
                                 </td>
+                                <td>
+                                    <a
+                                        href="{{ route('comercial.productos.edit', $producto) }}"
+                                        class="icon-action"
+                                        title="Editar producto"
+                                        aria-label="Editar producto {{ $producto->nombre }}"
+                                    >
+                                        <i data-lucide="pencil"></i>
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="empty-state">No hay productos registrados.</td>
+                                <td colspan="9" class="empty-state">No hay productos registrados.</td>
                             </tr>
                         @endforelse
                     </tbody>

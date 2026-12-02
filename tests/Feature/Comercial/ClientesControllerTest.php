@@ -15,6 +15,12 @@ test('requires authentication to open the customer directory', function () {
 
     $this->get(route('comercial.clientes.create'))
         ->assertRedirect(route('login'));
+
+    $this->get(route('comercial.clientes.edit', 1))
+        ->assertRedirect(route('login'));
+
+    $this->put(route('comercial.clientes.update', 1))
+        ->assertRedirect(route('login'));
 });
 
 test('renders filtered customer records and summary counts', function () {
@@ -83,10 +89,12 @@ test('renders filtered customer records and summary counts', function () {
         ->assertSee('id="metric-clientes-total">2', false)
         ->assertSee('id="metric-clientes-activos">1', false)
         ->assertSee('id="metric-clientes-prospectos">1', false)
-        ->assertSee('ada@example.test');
+        ->assertSee('ada@example.test')
+        ->assertSee(route('comercial.clientes.edit', 1), false)
+        ->assertSee(route('comercial.cotizaciones.create', ['id_cliente' => 1]), false);
 });
 
-test('shows the new customer form and stores a validated customer', function () {
+test('shows the customer form, stores new customers, and updates existing customer data and stage', function () {
     config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
 
     $attachedDatabaseNames = array_column(DB::select('PRAGMA database_list'), 'name');
@@ -213,6 +221,66 @@ test('shows the new customer form and stores a validated customer', function () 
         'razon_social' => 'Ada Enterprise',
         'nombres' => null,
         'apellidos' => null,
+    ]);
+
+    $clienteId = DB::table('comercial.clientes')
+        ->where('numero_documento', '123456789')
+        ->value('id_cliente');
+    $fechaAceptacionOriginal = DB::table('comercial.clientes')
+        ->where('id_cliente', $clienteId)
+        ->value('fecha_aceptacion_habeas_data');
+
+    $this->get(route('comercial.clientes.edit', $clienteId))
+        ->assertOk()
+        ->assertSee('Editar cliente')
+        ->assertSee('name="etapa_cliente"', false)
+        ->assertSee('value="Ada"', false);
+
+    $datosActualizacion = [
+        'tipo_persona' => 'NATURAL',
+        'id_tipo_documento' => 1,
+        'numero_documento' => '123456789',
+        'nombres' => 'Ada',
+        'apellidos' => 'Lovelace',
+        'correo' => 'ada@example.test',
+        'telefono' => '3009876543',
+        'direccion' => 'Carrera 2',
+        'id_ubicacion' => 2,
+        'acepta_habeas_data' => '1',
+        'etapa_cliente' => 'ACTIVO',
+    ];
+
+    $this->put(route('comercial.clientes.update', $clienteId), $datosActualizacion)
+        ->assertRedirect(route('comercial.clientes.index'))
+        ->assertSessionHas('status', 'Cliente actualizado correctamente.');
+
+    $this->assertDatabaseHas('comercial.clientes', [
+        'id_cliente' => $clienteId,
+        'numero_documento' => '123456789',
+        'correo' => 'ada@example.test',
+        'telefono' => '3009876543',
+        'direccion' => 'Carrera 2',
+        'etapa_cliente' => 'ACTIVO',
+        'acepta_habeas_data' => 1,
+    ]);
+
+    expect(DB::table('comercial.clientes')
+        ->where('id_cliente', $clienteId)
+        ->value('fecha_aceptacion_habeas_data'))->toBe($fechaAceptacionOriginal);
+
+    $this->from(route('comercial.clientes.edit', $clienteId))
+        ->put(route('comercial.clientes.update', $clienteId), [
+            ...$datosActualizacion,
+            'correo' => 'contacto@example.test',
+            'etapa_cliente' => 'ETAPA_INVALIDA',
+        ])
+        ->assertRedirect(route('comercial.clientes.edit', $clienteId))
+        ->assertSessionHasErrors(['correo', 'etapa_cliente']);
+
+    $this->assertDatabaseHas('comercial.clientes', [
+        'id_cliente' => $clienteId,
+        'correo' => 'ada@example.test',
+        'etapa_cliente' => 'ACTIVO',
     ]);
 
     $this->from(route('comercial.clientes.create'))

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NESS SOFT - Nuevo cliente</title>
+    <title>NESS SOFT - {{ $cliente ? 'Editar cliente' : 'Nuevo cliente' }}</title>
     @vite(['resources/css/app.css', 'resources/js/pages/clientes.tsx'])
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
 </head>
@@ -13,8 +13,8 @@
         <header class="client-create-header">
             <div class="header-title">
                 <span class="eyebrow">Gestión comercial</span>
-                <h1>Registrar nuevo cliente</h1>
-                <p>Completa los datos de identificación y contacto del cliente.</p>
+                <h1>{{ $cliente ? 'Editar cliente' : 'Registrar nuevo cliente' }}</h1>
+                <p>{{ $cliente ? 'Actualiza los datos, el contacto y la etapa del cliente.' : 'Completa los datos de identificación y contacto del cliente.' }}</p>
             </div>
             <a href="{{ route('comercial.clientes.index') }}" class="btn-reset">
                 Volver al directorio
@@ -36,17 +36,20 @@
             id="client-create-form"
             class="client-form-card"
             method="POST"
-            action="{{ route('comercial.clientes.store') }}"
+            action="{{ $cliente ? route('comercial.clientes.update', $cliente) : route('comercial.clientes.store') }}"
         >
             @csrf
+            @if ($cliente)
+                @method('PUT')
+            @endif
 
             <div class="client-form-grid">
                 <div class="client-form-field">
                     <label for="tipo_persona">Tipo de persona <span>*</span></label>
                     <select id="tipo_persona" name="tipo_persona" class="client-form-control" required>
                         <option value="">Selecciona el tipo de persona</option>
-                        <option value="NATURAL" @selected(old('tipo_persona') === 'NATURAL')>Persona natural</option>
-                        <option value="JURIDICA" @selected(old('tipo_persona') === 'JURIDICA')>Persona jurídica</option>
+                        <option value="NATURAL" @selected(old('tipo_persona', $cliente?->tipo_persona) === 'NATURAL')>Persona natural</option>
+                        <option value="JURIDICA" @selected(old('tipo_persona', $cliente?->tipo_persona) === 'JURIDICA')>Persona jurídica</option>
                     </select>
                     @error('tipo_persona')
                         <small class="client-field-error">{{ $message }}</small>
@@ -60,7 +63,7 @@
                         @foreach ($tiposDocumento as $tipoDocumento)
                             <option
                                 value="{{ $tipoDocumento->id_catalogo }}"
-                                @selected((string) old('id_tipo_documento') === (string) $tipoDocumento->id_catalogo)
+                                @selected((string) old('id_tipo_documento', $cliente?->id_tipo_documento) === (string) $tipoDocumento->id_catalogo)
                             >
                                 {{ $tipoDocumento->nombre }} ({{ $tipoDocumento->codigo }})
                             </option>
@@ -79,7 +82,7 @@
                         class="client-form-control"
                         type="text"
                         maxlength="20"
-                        value="{{ old('numero_documento') }}"
+                        value="{{ old('numero_documento', $cliente?->numero_documento) }}"
                         autocomplete="off"
                         required
                     >
@@ -96,7 +99,7 @@
                         class="client-form-control"
                         type="text"
                         maxlength="1"
-                        value="{{ old('digito_verificacion') }}"
+                        value="{{ old('digito_verificacion', $cliente?->digito_verificacion) }}"
                     >
                     @error('digito_verificacion')
                         <small class="client-field-error">{{ $message }}</small>
@@ -111,7 +114,7 @@
                         class="client-form-control"
                         type="text"
                         maxlength="150"
-                        value="{{ old('nombres') }}"
+                        value="{{ old('nombres', $cliente?->nombres) }}"
                         autocomplete="given-name"
                     >
                     @error('nombres')
@@ -127,7 +130,7 @@
                         class="client-form-control"
                         type="text"
                         maxlength="150"
-                        value="{{ old('apellidos') }}"
+                        value="{{ old('apellidos', $cliente?->apellidos) }}"
                         autocomplete="family-name"
                     >
                     @error('apellidos')
@@ -143,7 +146,7 @@
                         class="client-form-control"
                         type="text"
                         maxlength="200"
-                        value="{{ old('razon_social') }}"
+                        value="{{ old('razon_social', $cliente?->razon_social) }}"
                         autocomplete="organization"
                     >
                     @error('razon_social')
@@ -159,7 +162,7 @@
                         class="client-form-control"
                         type="email"
                         maxlength="150"
-                        value="{{ old('correo') }}"
+                        value="{{ old('correo', $cliente?->correo) }}"
                         autocomplete="email"
                         required
                     >
@@ -176,7 +179,7 @@
                         class="client-form-control"
                         type="tel"
                         maxlength="20"
-                        value="{{ old('telefono') }}"
+                        value="{{ old('telefono', $cliente?->telefono) }}"
                         autocomplete="tel"
                     >
                     @error('telefono')
@@ -192,7 +195,7 @@
                         class="client-form-control"
                         type="text"
                         maxlength="200"
-                        value="{{ old('direccion') }}"
+                        value="{{ old('direccion', $cliente?->direccion) }}"
                         autocomplete="street-address"
                     >
                     @error('direccion')
@@ -207,7 +210,7 @@
                         @foreach ($ubicaciones as $ubicacion)
                             <option
                                 value="{{ $ubicacion->id_catalogo }}"
-                                @selected((string) old('id_ubicacion') === (string) $ubicacion->id_catalogo)
+                                @selected((string) old('id_ubicacion', $cliente?->id_ubicacion) === (string) $ubicacion->id_catalogo)
                             >
                                 {{ $ubicacion->nombre }}{{ $ubicacion->departamento ? ', '.$ubicacion->departamento : '' }}
                             </option>
@@ -217,6 +220,25 @@
                         <small class="client-field-error">{{ $message }}</small>
                     @enderror
                 </div>
+
+                @if ($cliente)
+                    <div class="client-form-field">
+                        <label for="etapa_cliente">Etapa del cliente <span>*</span></label>
+                        <select id="etapa_cliente" name="etapa_cliente" class="client-form-control" required>
+                            @foreach (\App\Enums\Comercial\EtapaCliente::cases() as $etapa)
+                                <option
+                                    value="{{ $etapa->value }}"
+                                    @selected(old('etapa_cliente', $cliente->etapa_cliente->value) === $etapa->value)
+                                >
+                                    {{ ucfirst(strtolower(str_replace('_', ' ', $etapa->value))) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('etapa_cliente')
+                            <small class="client-field-error">{{ $message }}</small>
+                        @enderror
+                    </div>
+                @endif
             </div>
 
             <label class="client-consent-field">
@@ -224,7 +246,7 @@
                     type="checkbox"
                     name="acepta_habeas_data"
                     value="1"
-                    @checked(old('acepta_habeas_data'))
+                    @checked(old('acepta_habeas_data', $cliente?->acepta_habeas_data ?? false))
                 >
                 <span>El cliente acepta el tratamiento de sus datos personales.</span>
             </label>
@@ -234,7 +256,7 @@
 
             <div class="client-form-actions">
                 <a href="{{ route('comercial.clientes.index') }}" class="btn-reset">Cancelar</a>
-                <button type="submit" class="btn-primary">Guardar cliente</button>
+                <button type="submit" class="btn-primary">{{ $cliente ? 'Guardar cambios' : 'Guardar cliente' }}</button>
             </div>
         </form>
     </main>

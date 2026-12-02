@@ -2,21 +2,20 @@
 
 namespace App\Providers;
 
-
-use App\Policies\Seguridad\UsuarioPolicy;
 use App\Contracts\WhatsAppOtpSenderInterface;
 use App\Models\Seguridad\Rol;
 use App\Models\Seguridad\Usuario;
+use App\Policies\Seguridad\UsuarioPolicy;
 use App\Services\Seguridad\MetaWhatsAppOtpSender;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
@@ -26,7 +25,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(WhatsAppOtpSenderInterface::class, MetaWhatsAppOtpSender::class);
 
         $this->app->singleton(CreatesNewUsers::class, function () {
-            return new class implements CreatesNewUsers {
+            return new class implements CreatesNewUsers
+            {
                 public function create(array $input): Usuario
                 {
                     Validator::make($input, [
@@ -56,7 +56,7 @@ class AppServiceProvider extends ServiceProvider
                         'username' => strtolower(trim($input['username'])),
                         'email' => strtolower(trim($input['email'])),
                         'password_hash' => $hashArgon2id,
-                        'telefono' => !empty($input['telefono']) ? trim($input['telefono']) : null,
+                        'telefono' => ! empty($input['telefono']) ? trim($input['telefono']) : null,
                         'estado' => 'ACTIVO',
                         'activo_2fa' => true,
                         'requiere_cambio_password' => false,
@@ -83,19 +83,20 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('ver-rendimiento-comercial', function ($usuario) {
             $codigo = strtoupper((string) optional($usuario->rol)->codigo);
 
-            return in_array($codigo, ['ASC', 'ADSIS'], true);
+            return in_array($codigo, ['AC', 'ADSIS'], true);
         });
 
         RateLimiter::for('login', function (Request $request) {
             $identificador = strtolower(trim((string) $request->input('username', '')));
-            return Limit::perMinute(5)->by($identificador . '|' . $request->ip());
+
+            return Limit::perMinute(5)->by($identificador.'|'.$request->ip());
         });
 
         RateLimiter::for('2fa', function (Request $request) {
             $pending = $request->session()->get('ness_2fa_pending');
             $usuarioId = is_array($pending) ? (int) ($pending['id_usuario'] ?? 0) : 0;
-            return Limit::perMinute(5)->by($usuarioId . '|' . $request->ip());
+
+            return Limit::perMinute(5)->by($usuarioId.'|'.$request->ip());
         });
     }
-
 }
